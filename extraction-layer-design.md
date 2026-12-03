@@ -17,9 +17,9 @@ This document answers a different question: **why it is designed this way.** Eac
 
 ## 1. Why this layer is needed
 
-All seven stages of `sanityops-inspect-only` assume that "the artifact has already been correctly separated out". But what a user hands us is usually a single document mixing metadata, evaluation dimensions, code, and examples. The artifact may be wrapped in an f-string, or there may be no ready-made schema at all — only something that has to be assembled from Zod, decorators, or a Go builder.
+The inspection phases of `sanityops-inspect-only` assume that "the artifact has already been correctly separated out". But what a user hands us is usually a single document mixing metadata, evaluation dimensions, code, and examples. The artifact may be wrapped in an f-string, or there may be no ready-made schema at all — only something that has to be assembled from Zod, decorators, or a Go builder.
 
-If this layer does its job poorly, all seven downstream stages collapse: either the code shell gets inspected as if it were a prompt, producing a pile of phantom defects, or the object is declared "not inspectable" and skipped, which is the same as not inspecting at all.
+If this layer does its job poorly, the downstream inspection phases collapse: either the code shell gets inspected as if it were a prompt, producing a pile of phantom defects, or the object is declared "not inspectable" and skipped, which is the same as not inspecting at all.
 
 So this layer is deliberately narrow: **find the artifact, pull it out, state how completely it was pulled out, and keep verbatim evidence. It never judges defects.**
 
