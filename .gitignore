@@ -1,3 +1,6 @@
 # Non-published workspace (drafts, fetched reference material)
 _process/
 handoff/
+
+# Local archive of pre-v5 docs and experiment artifacts (backup only, never published)
+_archive/
