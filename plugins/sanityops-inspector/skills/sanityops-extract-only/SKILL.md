@@ -437,7 +437,7 @@ full original  >  original · variable unexpanded  >  assembled  >  incomplete  
 | **full original** | Verbatim copy, complete | All |
 | **original · variable unexpanded** | Verbatim copy, but has unexpanded variables that expand into rules | All except checks that depend on those variables |
 | **assembled** | Schema assembled from code | Structure and contradiction checks all run; "a field is missing some constraint" is judged per field (see below) |
-| **incomplete** | Artifact incomplete, missing base fields | Only checks on the fields actually provided |
+| **incomplete** | Artifact incomplete, missing base fields | All checks run; a missing base field is itself a fact to check, never a reason to skip that domain |
 | **summary** | Summarized / transcribed / does not match the original | Only contradiction checks, not "what is missing" |
 | **not inspectable** | Cannot be extracted | No checks; only record the reason |
 

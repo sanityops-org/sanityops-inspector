@@ -163,6 +163,7 @@ English template:
 - Run ID: <object-slug>-<YYYYMMDD>[-n]
 - Target: <object>
 - Scope: <scope actually executed>
+- Input completeness: <list incomplete artifacts and the missing base field; "none" if none>
 - Scope limits: <unread, truncated, not executed, not run; "none" if none>
 
 ## Notice & limitations
