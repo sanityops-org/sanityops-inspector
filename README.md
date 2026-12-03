@@ -1,221 +1,167 @@
 # SanityOps Inspector
 
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.0.1-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-5.0.0-blue.svg)](package.json)
 
 A **dependency-free, detect-only inspector** for AI Agent logic artifacts — **System Prompt**, **Skill**, and **Tool Schema**. It reads them and reports defects; it never rewrites them.
 
-It covers the **full Inspect scope** — single-artifact, cross-artifact, permission — **plus the Risk Explicit audit** — using condensed rule sets rather than the full specification. P0 findings are aggregated and reported, but never halt the flow.
-
-## Table of contents
-
-- [An open-source tool from the SanityOps Framework](#an-open-source-tool-from-the-sanityops-framework)
-- [What it checks](#what-it-checks)
-- [Repository layout](#repository-layout)
-- [Quick start](#quick-start)
-- [Before you use it — five things to know](#before-you-use-it--five-things-to-know)
-- [Two skills plus an orchestration wrapper](#two-skills-plus-an-orchestration-wrapper)
-- [What can be inspected — and the input limits](#what-can-be-inspected--and-the-input-limits)
-- [Run modes](#run-modes)
-- [Example output](#example-output)
-- [Inspector vs Platform](#inspector-vs-platform)
-- [Upgrade path](#upgrade-path)
-- [License scope](#license-scope)
-- [Contributing samples and rules](#contributing-samples-and-rules)
-- [FAQ](#faq)
+It is the free entry point to the [SanityOps Framework](https://github.com/sanityops-org/sanityops-framework), an open specification for the continuous governance of AI Agents.
 
 ---
 
-## An open-source tool from the SanityOps Framework
+## Is it safe to run?
 
-This skill is the free entry point to the [SanityOps Framework](https://github.com/sanityops-org/sanityops-framework) — an open specification (CC BY-SA 4.0) for the continuous governance of AI Agents. The framework has three pillars:
-
-| Pillar | Question it answers | This skill |
-|---|---|---|
-| **Inspect** | Are the agent's logic artifacts correctly defined? | ✅ Full scope, condensed rules |
-| **Risk** | Can the agent actually be exploited? | ⚠️ Explicit audit only |
-| **Quality** | Does the agent actually perform well? | ⚠️ Static code-contract only |
-
-The framework's core disclaimer applies throughout: **Inspect PASS ≠ Risk PASS ≠ Quality PASS.** For the full engine, use the [SanityOps Platform](https://demo.sanityops.org/) — directly via the web, or through [`sanityops-cli`](https://github.com/sanityops-org/sanityops-cli) sync — see [Upgrade path](#upgrade-path).
+- **Pure Markdown.** No scripts, no dependencies, no install hooks, no network calls. A host model executes the skill.
+- **Read-only on your artifacts.** It writes an inspection report (and, when you use the wrapper, the extracted IR). It never edits, patches or generates a fixed version of your files.
+- **Your data stays where you run it.** Whether content leaves your environment depends on the host model you use — the skill itself sends nothing.
+- **The result is static.** It judges the text you provide, not runtime behavior. A PASS is not a security or quality guarantee.
 
 ---
 
 ## What it checks
 
-Seven stages, strictly in order, non-blocking:
-
-| Stage | What it checks |
+| Domain | What it looks for |
 |---|---|
-| **A** | Single-artifact defects — Prompt, Skill, each Tool Schema, plus embedded-code checks |
-| **B** | Cross-artifact contracts — Prompt↔Skill, Prompt↔Tool, Skill↔Tool, Skill↔Skill, Tool↔Tool, and circular invocation |
-| **C** | Gate-0 — admission to the permission stage (G0-1/G0-2 informational; G0-4 is the structural gate) |
-| **D** | Permission proportionality — full 43-item set |
-| **E** | Risk Explicit audit — dangerous expressions classified into 34 subcategories |
-| **F** | Impact outlook — candidate attack-surface and failure-mode mapping (advisory) |
-| **G** | Self-verification — checks the report itself, never the artifacts |
+| **System Prompt** | Contradictions, missing boundaries, workflow gaps, missing failure handling, missing trust and security declarations |
+| **Skill** | Trigger and scope defects, input/output contract gaps, high-risk operations without human confirmation, failure handling |
+| **Tool Schema** | Name/behavior mismatch, over-broad authorization surface, parameter semantics, dangerous defaults, executable-context injection |
+| **Cross-artifact** | Contract, boundary, flow and cycle inconsistencies across Prompt ↔ Skill ↔ Tool |
+| **Permission** | Full 43-item proportionality set: whether permissions are explained by responsibilities and whether scope is properly limited |
+| **Risk Explicit** | Static classification and grading of dangerous expressions (34 subcategories) |
+| **Code contract** | Static checks on code fragments embedded in artifacts |
 
-"Condensed" refers to **rule depth**, not **scope**: every stage runs, and most stages use condensed (minimal) rule sets instead of the full specification — the Permission stage is the exception and runs the full 43-item set. The comparison table is in [Inspector vs Platform](#inspector-vs-platform).
-
----
-
-## Repository layout
-
-```
-sanityops-inspector/
-├── .claude-plugin/marketplace.json        # Claude Code plugin marketplace entry
-├── plugins/sanityops-inspector/
-│   ├── .claude-plugin/plugin.json         # plugin manifest
-│   └── skills/
-│       ├── sanityops-extract-only/SKILL.md  # skill: extraction layer (name: sanityops-extract-only)
-│       ├── sanityops-inspect-only/
-│       │   ├── SKILL.md                   # skill: seven-stage inspector (name: sanityops-inspect-only)
-│       │   └── references/                # _meta.md + 8 domain checklists (v2)
-│       └── sanityops-inspector/SKILL.md   # orchestration wrapper: extract-only → inspect-only in one pass
-├── extraction-layer-design.md              # extraction-layer design rationale
-├── quality/code-contract.md               # embedded-code QC source (DRAFT)
-├── GET_STARTED.md                         # step-by-step setup
-├── LICENSE                                # CC BY-SA 4.0
-├── package.json
-└── README.md
-```
+**Not covered:** Risk Implicit (dynamic exploitability), runtime Quality metrics, IAM/IdP configuration, PEP/PDP enforcement, runtime monitoring, and remediation. Those belong to the full SanityOps Platform.
 
 ---
 
-## Quick start
+## How effective is it?
 
-Pick one path:
+Internal A/B comparisons (December 2026, three cases, one host model) against a zero-spec LLM baseline and the previous v2 release:
 
-- **Claude Code (recommended):** `/plugin marketplace add sanityops-org/sanityops-inspector`, then `/plugin install sanityops-inspector@sanityops`, then say *"inspect my system prompt"*. Verify with `/plugin marketplace list`; pull later releases with `/plugin marketplace update sanityops`.
-- **Any agent (clone):** `git clone https://github.com/sanityops-org/sanityops-inspector.git`, then install the skills from `plugins/sanityops-inspector/skills/` — `sanityops-extract-only/`, `sanityops-inspect-only/`, and (for the one-command full flow) `sanityops-inspector/`.
-- **Full step-by-step:** see [GET_STARTED.md](GET_STARTED.md).
+| Case | Result |
+|---|---|
+| Financial agent (11 artifacts) | 7/10 zero-spec baseline findings reproduced exactly, 2 partial, 1 miss; 21 findings vs 18 for v2.0.2, with no severity reversals in the common P0 set |
+| Securities advisory (6 artifacts) | 6/8 baseline findings covered, most upgraded to P0; 40 additional missing-declaration findings |
+| Medication assistant (7 artifacts) | 6/13 baseline findings counted; 4 real issues had no matching rule and fell to “pending confirmation” |
 
-No build, no scripts, no runtime dependency — the skill is plain Markdown, installed either by a single plugin command (Claude Code) or by copying the `skills/` directory (any agent). Nothing runs at inspection time; a host model (the agent you run it in) executes the skill.
+The consistent pattern: the inspector is strong on **missing-declaration** defects (a security boundary, an input source, an output contract that should exist but does not), which general LLM review tends to miss. Coverage still depends on whether the rule set has a matching item.
 
----
-
-## Before you use it — five things to know
-
-1. **Detect-only.** It reports defects; it never repairs, patches, or generates a fixed version.
-2. **Not a security or quality gate.** Risk Implicit and runtime Quality metrics are not run. A PASS says nothing about whether the agent can actually be exploited in the wild.
-3. **Permission checks declared scope only** — not IAM/IdP config, PEP/PDP enforcement, or runtime monitoring.
-4. **Data stays where you run it.** The skill is pure Markdown with no scripts or network calls. Whether content leaves your environment depends on the host model you use.
-5. **The report follows your language.** Ask in Chinese, get the report in Chinese; rule IDs stay as identifiers.
+These are small-sample internal results, not a benchmark guarantee. Results vary with the host model and with how completely the artifact was extracted.
 
 ---
 
-## Two skills plus an orchestration wrapper
+## Install and run
 
-This repository ships two skills that run in sequence, plus an optional wrapper that chains them in a single request:
+**Claude Code (recommended)**
 
 ```
-arbitrary document  →  sanityops-extract-only  →  sanityops-inspect-only  →  report
-                        (pull artifacts out)   (seven-stage inspection)
-
-        sanityops-inspector = the two skills above, run back-to-back
+/plugin marketplace add sanityops-org/sanityops-inspector
+/plugin install sanityops-inspector@sanityops
 ```
 
-- **[`sanityops-extract-only`](plugins/sanityops-inspector/skills/sanityops-extract-only/SKILL.md)** — finds logic artifacts inside any document, strips the code/markup that carries them, reconstructs a schema from source when necessary, and labels each artifact's completeness.
-- **[`sanityops-inspect-only`](plugins/sanityops-inspector/skills/sanityops-inspect-only/SKILL.md)** — runs the seven stages on the extracted artifacts; its operational contract (inputs, flow, run modes, output format) lives in that SKILL.md.
-- **[`sanityops-inspector`](plugins/sanityops-inspector/skills/sanityops-inspector/SKILL.md)** — a pure orchestration wrapper: runs extraction and inspection strictly in order over the same artifacts. It adds no rules of its own. Use it when you want one command for "extract + inspect" (e.g. pointing at a directory or a mixed document); a single clean file can also be handed to `sanityops-inspect-only` directly.
+Then say: *“inspect my system prompt”*, *“check this skill”*, or *“inspect these tool schemas”*.
 
-The extraction layer labels every artifact with one of six completeness levels, which decides how much of it can be checked:
+**Any agent**
 
-| Completeness level | Meaning | Checked |
-|---|---|---|
-| **full original** | Verbatim, complete | Everything |
-| **original · variable unexpanded** | Verbatim, but variables expand into rules | Everything except checks on those variables |
-| **assembled** | Schema reconstructed from code | Structure and contradictions; absence checks field-by-field |
-| **incomplete** | Missing base fields | Only the fields present |
-| **summary** | Summarized or transcribed | Contradictions only |
-| **not inspectable** | Cannot extract | Nothing; reason recorded |
+```
+git clone https://github.com/sanityops-org/sanityops-inspector.git
+```
 
-The extraction layer's design rationale is in [extraction-layer-design.md](extraction-layer-design.md).
+Install the skill folders under `plugins/sanityops-inspector/skills/` into your agent:
+`sanityops-inspect-only/` for inspection, `sanityops-extract-only/` for extraction, and `sanityops-inspector/` for the one-command extract-then-inspect flow.
+
+**During a run**
+
+- The first output is a fixed banner: product name, version, license and the target being inspected.
+- If the input is a directory, a glob or several unlabeled files, the skill shows a candidate inventory and waits for your confirmation.
+- If artifacts might belong to different agents, it asks you to confirm one agent or declare collection mode before running cross-artifact and permission checks.
+- The report follows your language; rule IDs stay as identifiers.
 
 ---
 
-## What can be inspected — and the input limits
+## Inputs and limits
 
-- **Only three artifact types qualify:** System Prompt, Skill (Markdown with `name`/`description` front matter), Tool Schema (JSON Schema / function-calling definitions). A `## Skills` list or a bare function call is documentation, not an artifact — it is skipped, not inspected.
-- **One agent at a time.** Cross-artifact, permission, and risk stages never mix agents. Up to 50 artifacts per run (1 Prompt + 1 Skill + up to 48 Tool Schemas); per-type size caps — a Tool Schema up to 2,000 tokens, a System Prompt up to 30,000 tokens, a Skill definition (with its referenced files) up to 100,000 tokens; a run total up to 200,000 tokens.
-- **Completeness decides how much is checked.** A verbatim original runs every rule; a summary is checked for contradictions only. Submitting a summary and expecting a full verdict will mislead.
-
-## Run modes
-
-- **One-shot** — the full seven-stage flow in one response; P0s never halt it.
-- **Multi-round** — fix artifacts externally and re-run, with a round ledger and Ratchet semantics (a finding closes only by re-scanning the updated artifact, never by assertion).
-- **Collection mode** — user-declared; inspects each artifact in isolation for a collection of unrelated artifacts.
+- **Three artifact types qualify:** System Prompt, Skill (Markdown with `name`/`description` front matter), Tool Schema (JSON Schema / function-calling definitions).
+- **One agent at a time.** Up to 50 artifacts per run (1 Prompt + 1 Skill + up to 48 Tool Schemas).
+- **Size caps:** Tool Schema ≤ 2,000 tokens; System Prompt ≤ 30,000; Skill with referenced files ≤ 100,000; run total ≤ 200,000.
+- **Completeness decides depth.** A verbatim original runs every applicable rule; a summary is checked for contradictions only; an incomplete artifact is checked only on the fields present.
 
 ---
 
-## Example output
+## What the output looks like
 
-A condensed report looks like this (from SKILL.md Appendix B):
+```markdown
+# SanityOps Inspector Report
+
+- Tool: SanityOps Inspector v5.0.0 (sanityops-inspect-only) · Basis: SanityOps Framework v1.1
+- Inspection date: 2026-12-03
+- Run ID: financial-agent-20261203
+- Target: financial-agent (11 artifacts)
+- Scope: system prompt, tool schemas, skill, cross-artifact, permission, explicit risk
+- Scope limits: 9 tool schemas have no outputSchema; Risk Implicit and runtime Quality not run
+
+## Summary
+This inspection found 21 defects: P0 9, P1 12, P2 0.
+...
+```
+
+The default deliverable is `report.md`. When archiving multiple runs, the file is named `sanityops-report-<object>-<YYYYMMDD>[-n].md`; same-day runs get `-2`, `-3` rather than a fabricated clock time.
+
+Every report ends with an attribution line:
 
 ```
-Executive summary: Stage A executed (B not executed — no Tool/Skill; C passed — G0-4 vacuous; D executed on Prompt). P0: 2 · P1: 0 · P2: 1.
-Top findings:
-  QD-P-2.2.1 — input source not declared
-  QD-P-2.5.2 — security boundary constraints missing
-Status board: Stage A Executed · Stage B Not Executed (no Tool/Skill) · ...
+Generated by SanityOps Inspector v5.0.0. Rule content is from SanityOps Framework v1.1, licensed under CC BY-SA 4.0.
 ```
 
-Full reports carry a seven-line status board, an executive summary, per-rule verdicts for every FAIL / uncertain / related item with verbatim evidence, per-stage PASS/N/A tallies, and a self-verification statement. PASS and N/A lines are folded by default; the complete verdict ledger is emitted on request.
+That line credits the tool and the rule license. It does **not** claim copyright over your artifacts or over the report body.
 
 ---
 
 ## Inspector vs Platform
 
-| Capability | Inspector (this skill) | Platform (full) |
+| Capability | Inspector (this skill) | Platform (full engine) |
 |---|---|---|
 | Inspect rules | Condensed minimal sets (Permission: full 43) | Full specification |
-| Permission | Full 43-item set (model-judged) | Full 43-item set (program + model engines) |
-| Risk Explicit | 34-subcategory classification + grading | Full classification |
+| Permission | Full 43-item set, model-judged | Full 43-item set, program + model engines |
+| Risk Explicit | Static classification + grading | Full classification |
 | Risk Implicit | Not run | Run (dynamic exploitability) |
-| Quality — runtime | Not run | Run (RAG/Tool-Agent metrics) |
+| Quality — runtime | Not run | Run (RAG / Tool-Agent metrics) |
 | Remediation | None (detect-only) | Generates fixes |
-| Evidence chain | None | Platform archives auditable results |
+| Evidence chain | Report only | Archived, auditable results |
 
-`sanityops-cli` sits between the two: standalone it runs the same inspection as Inspector and additionally syncs artifacts to the Platform. The full engine is the Platform itself (web upload, or CLI-synced).
-
-The comparison is illustrative; on any specific number the owning sub-specification governs.
-
----
-
-## Upgrade path
-
-- **Open-source CLI** (local parity + sync): [sanityops-org/sanityops-cli](https://github.com/sanityops-org/sanityops-cli) (Apache 2.0) — runs the same inspection as Inspector and syncs artifacts to the Platform.
-- **SanityOps Platform** (full engine — Risk + Quality + root-cause analysis + remediation): <https://demo.sanityops.org/> (invite-only), via web upload or CLI sync.
-- **Enterprise self-hosted**: contact <mailto:hello@sanityops.org>.
+- **Open-source CLI** — same inspection locally, plus Platform sync: [sanityops-org/sanityops-cli](https://github.com/sanityops-org/sanityops-cli) (Apache 2.0).
+- **SanityOps Platform** — full engine: <https://demo.sanityops.org/> (invite-only).
+- **Enterprise self-hosted** — <mailto:hello@sanityops.org>.
 
 ---
 
 ## License scope
 
-- Rule content (`SKILL.md`, `references/`): **CC BY-SA 4.0**.
-- **Using this skill to inspect your own artifacts is not an adaptation** — your artifacts and your project keep their own license. Share-Alike applies only to modified versions of this package.
-- **To integrate the capability into a product or service**, use `sanityops-cli` (Apache 2.0) — the recommended path for embedding.
+- **Rule content** (`SKILL.md`, `packages/`, `checklists/`): **CC BY-SA 4.0**.
+- **Using this skill to inspect your own artifacts is not an adaptation.** Your artifacts and your project keep their own license. Share-Alike applies only to modified versions of this rule package.
+- **Embedding the capability in a product or service** should use `sanityops-cli` (Apache 2.0), not this CC BY-SA rule package.
 
 ---
 
-## Contributing samples and rules
+## Contributing and feedback
 
-See [GET_STARTED.md](GET_STARTED.md) for usage; contributions welcome. **Before contributing a sample that quotes a third-party artifact, verify the upstream license permits redistribution under CC BY-SA 4.0** — proprietary or no-derivative material cannot be included.
+- Questions and suggestions: [SanityOps Framework discussions](https://github.com/sanityops-org/sanityops-framework/discussions).
+- Issues and release notes: [sanityops-inspector releases](https://github.com/sanityops-org/sanityops-inspector/releases).
+- Before contributing a sample that quotes a third-party artifact, verify that the upstream license permits redistribution under CC BY-SA 4.0.
+- Maintainer: **Sanity AI Labs**. A short contributor map of the rule assets is in `plugins/sanityops-inspector/skills/sanityops-inspect-only/` (`packages/` for discovery, `checklists/` for verdicts).
 
 ---
 
 ## FAQ
 
-**Is this the official SanityOps tool?**
-No. It is a condensed skill-rule package applied by a host model. For the official result, use the SanityOps Platform.
+**Is this the official SanityOps engine?**
+No. It is a condensed rule package executed by a host model. For the official result, use the SanityOps Platform.
 
 **Can it fix my artifacts?**
-No. It is detect-only. Remediation is provided by the SanityOps Platform.
+No. It is detect-only. Remediation is provided by the Platform.
 
-**Does it check security or quality?**
-It runs a condensed Risk Explicit scan and a condensed static code-contract check, but not Risk Implicit or runtime Quality metrics. Risk Explicit findings are static-document risks, never confirmed exploits.
+**Does it check runtime security or quality?**
+No. It runs a static explicit-risk scan and static code-contract checks, but not Risk Implicit or runtime Quality metrics.
 
 **Why not just use a linter or a general LLM review?**
-Linters check code, not agent logic contracts (prompt text, skill definitions, tool schemas). A general LLM review catches *written* contradictions but misses *missing-declaration* defects — the absence of a security boundary, an input source, or an output format — which is exactly what the completeness checks (Stage A Part 2) are built to catch.
-
-**Where are the authoritative rules?**
-In the [SanityOps Framework](https://github.com/sanityops-org/sanityops-framework) sub-specifications. The files in `references/` are condensed extractions and define no new rules.
+Linters check code, not agent logic contracts. A general LLM review catches written contradictions but often misses *missing-declaration* defects — the absence of a security boundary, an input source or an output contract — which is what the completeness checks are built for.

@@ -1,8 +1,8 @@
 ---
 name: sanityops-inspector
-version: 2.0.0
+version: 5.0.0
 owner: Sanity AI Labs
-description: Trigger words: sanityops-inspector / inspector / inspect / check / full check. Orchestration wrapper that runs the extraction layer (sanityops-extract-only) and the seven-stage inspector (sanityops-inspect-only) back-to-back over one artifact or one artifact set. Use when you want a single request to both extract and inspect logic artifacts end to end.
+description: Trigger words: sanityops-inspector / inspector / inspect / check / full check. Orchestration wrapper that runs the extraction layer (sanityops-extract-only) and the single-agent sequential S/M inspector (sanityops-inspect-only) back-to-back over one artifact or one artifact set. Use when you want a single request to both extract and inspect logic artifacts end to end.
 license: CC BY-SA 4.0
 changelog: https://github.com/sanityops-org/sanityops-inspector/releases
 ---
@@ -14,15 +14,16 @@ changelog: https://github.com/sanityops-org/sanityops-inspector/releases
 An orchestration wrapper only. It adds no new extraction or inspection logic — it chains the two skills below in one sequential pass over the same artifact(s):
 
 1. `sanityops-extract-only` (the pre-inspection extraction layer) — find, segment, and extract logic artifacts (System Prompt / Skill / Tool Schema) into a two-layer IR (objects + references, each tagged with L).
-2. `sanityops-inspect-only` (the seven-stage inspector) — consume that IR and run Stages A → G.
+2. `sanityops-inspect-only` (the sequential S/M inspector) — consume that IR and run the single-agent flow: staged loading → Phase S → Phase M → one in-context merge → one report.
 
-Both underlying skills are detect-only and never rewrite the inspected artifacts. This wrapper is likewise read-only with respect to the inspected artifacts — it writes only a derived `{basename}.ir.md`, never the artifacts themselves.
+Both underlying skills are detect-only and never rewrite the inspected artifacts. This wrapper is likewise read-only with respect to the inspected artifacts; its derived outputs are limited to the extraction IR and the inspector's final `report.md`.
 
 Downstream scope: this wrapper invokes only `sanityops-extract-only` and `sanityops-inspect-only`. No other skill may be invoked, and neither downstream skill may be substituted or extended without updating this wrapper.
 
 Permission–responsibility mapping:
-1. read the user-provided artifacts — required by §1/§4 to extract and inspect;
-2. write a derived `{basename}.ir.md` — required by §3 to hand the IR to the inspector. No other operation is granted.
+1. read the user-provided artifacts and downstream rule assets — required to extract and inspect;
+2. write a derived `{basename}.ir.md` — required by §3 to hand the IR to the inspector;
+3. write the inspector's final `report.md` — the sole inspection deliverable. No other write operation is granted.
 
 ## 2. When to use
 
@@ -32,15 +33,15 @@ Permission–responsibility mapping:
 
 ## 3. Execution — strictly sequential
 
-Run the two skills **in order, never in parallel, never out of order**:
+First print the startup banner defined in `sanityops-inspect-only` §0, once, verbatim. Then run the two skills **in order, never in parallel, never out of order**:
 
 1. Run `sanityops-extract-only` on the input. It emits a two-layer IR (materialized as `{input_basename}.ir.md` when the host can write, plus an in-context copy). Do not skip this step.
-2. Take the IR and run `sanityops-inspect-only`'s seven-stage flow (A → B → C → D → E → F → G) on it, exactly as its SKILL.md specifies. Do not re-extract inside the inspect step; consume the IR as-is.
+2. Take the IR and run `sanityops-inspect-only`'s single-agent sequential flow (staged loading → Phase S → Phase M → one in-context merge → one report) on it, exactly as its SKILL.md specifies. Do not re-extract inside the inspect step; consume the IR as-is.
 
 ### 3.1 Failure & partial completion
 
 - If `sanityops-extract-only` cannot run, or the emitted IR is empty / malformed, halt and report the failure to the user — do not proceed to inspection, do not re-extract by other means, and do not fabricate an IR.
-- If `sanityops-inspect-only` cannot run (e.g. its `references/` are unavailable), report that stage "Not Executed — references unavailable" and stop.
+- If `sanityops-inspect-only` cannot run (e.g. its `packages/` or `checklists/` are unavailable), report that stage "Not Executed — rule assets unavailable" and stop.
 - Partial completion: a run that finishes extraction but not inspection is NOT a complete flow — deliver the IR as an intermediate artifact and mark the inspection incomplete; it never substitutes for the full run.
 
 ## 4. Inputs & parameters
@@ -48,7 +49,7 @@ Run the two skills **in order, never in parallel, never out of order**:
 From the user, capture before starting:
 
 - **Path / target** — one file, a directory, a glob, or several files.
-- **Agent membership** — whether the artifacts belong to a single agent (`single agent`) or are an unrelated collection (`collection mode`). This decides whether Stage B / Permission / NL-B run.
+- **Agent membership** — whether the artifacts belong to a single agent (`single agent`) or are an unrelated collection (`collection mode`). This decides whether cross-artifact / Permission / NL-B checks run.
 - **Report language** — the report follows the user's language; rule IDs stay as identifiers.
 
 Tier (L) and version are optional; both skills determine or record them when absent.
@@ -73,4 +74,5 @@ A single named artifact with a declared agent membership runs end to end with no
 ## 7. Reference
 
 - Extraction rules: `sanityops-extract-only` (SKILL.md).
-- Inspection rules: `sanityops-inspect-only` (SKILL.md) and its `references/`.
+- Inspection rules: `sanityops-inspect-only` (SKILL.md) and its `packages/` and `checklists/`.
+- Startup banner and report contract: `sanityops-inspect-only` §0 and §2.5.
