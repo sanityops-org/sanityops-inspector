@@ -35,7 +35,7 @@ Install the skill folders under `plugins/sanityops-inspector/skills/` into your 
 1. **Banner first.** The run starts with a fixed three-line banner showing the product name, version, license and the target being inspected.
 2. **Input confirmation.** For a directory, glob or several unlabeled files, the skill lists candidate artifacts and waits for your confirmation before extracting.
 3. **Agent membership.** If artifacts may belong to different agents, it asks you to confirm one agent or declare collection mode. Cross-artifact and permission checks do not run until you answer.
-4. **Report language.** The report follows your language; rule IDs (`QD-P-*`, `QD-PM-*`, `EX-*`, …) stay as identifiers.
+4. **Report language.** The report is written in English; rule IDs (`QD-P-*`, `QD-PM-*`, `EX-*`, …) stay as identifiers.
 
 ## What you get
 
@@ -62,7 +62,6 @@ Install the skill folders under `plugins/sanityops-inspector/skills/` into your 
 | “Not executed — rule assets unavailable” | `packages/` or `checklists/` were not installed with the skill; reinstall the skill folder. |
 | Many items under “Pending confirmation” | The input was summarized, truncated or missing declarations the rules cannot verify; supply the original artifact. |
 | No cross-artifact or permission findings | Agent membership was declared as collection mode, or the artifacts have no real relationship. |
-| Report language differs from your prompt | State the language explicitly in the request; the report follows the user’s language. |
 
 ## Feedback
 

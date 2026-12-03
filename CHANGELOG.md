@@ -8,10 +8,10 @@ All notable changes to SanityOps Inspector are documented here. Releases follow 
 
 - **Execution model:** single-agent, sequential inspection replaces the parallel S/M sub-agent design. One context loads the IR and assets, runs Phase S (semantic discovery), Phase M (per-rule verdicts), merges once, and writes one report. No sub-agents, no intermediate candidate files.
 - **Rule assets:** rules are organized as `packages/{domain}.package.md` (discovery guidance) plus `checklists/{domain}-checklist.s.md` / `-checklist.m.md` (route S and route M verdict sources). The legacy `references/` set is retired.
-- **Report contract:** every run starts with a fixed product banner; every report carries tool/version, inspection date, run ID, scope limits, and an attribution footer. Reports are bilingual, following the user's language.
+- **Report contract:** every run starts with a fixed product banner; every report carries tool/version, inspection date, run ID, scope limits, and an attribution footer. Reports are written in English.
 - **File naming:** default `report.md`; archived runs use `sanityops-report-<object>-<YYYYMMDD>[-n].md` instead of a fabricated clock time.
 - **Version alignment:** plugin manifest, package manifest and all three skills are aligned at 5.0.0.
-- **Language:** the skill implementation is English; the rule content is English; report templates are maintained in Chinese and English.
+- **Language:** the skill implementation, the rule content and the report template are all English.
 
 ### Removed
 

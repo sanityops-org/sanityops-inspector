@@ -75,7 +75,7 @@ Install the skill folders under `plugins/sanityops-inspector/skills/` into your 
 - The first output is a fixed banner: product name, version, license and the target being inspected.
 - If the input is a directory, a glob or several unlabeled files, the skill shows a candidate inventory and waits for your confirmation.
 - If artifacts might belong to different agents, it asks you to confirm one agent or declare collection mode before running cross-artifact and permission checks.
-- The report follows your language; rule IDs stay as identifiers.
+- The report is written in English; rule IDs stay as identifiers.
 
 ---
 

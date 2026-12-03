@@ -20,16 +20,6 @@ Input: the IR produced by `sanityops-extract-only`; a single clean artifact may 
 
 Print the banner before any other output, once per run, and do not paraphrase it.
 
-Chinese report:
-
-```text
-SanityOps Inspector v5.0.0 · SanityOps Framework v1.1
-规则内容 CC BY-SA 4.0 · Sanity AI Labs
-正在检查：<对象>（<N> 个制品）
-```
-
-English report:
-
 ```text
 SanityOps Inspector v5.0.0 · SanityOps Framework v1.1
 Rule content CC BY-SA 4.0 · Sanity AI Labs
@@ -157,78 +147,11 @@ Do not recreate defects in the report; combine them directly:
 
 Add only the auxiliary content the report contract requires: object and scope, counts, summary, necessary pending items, other findings, recommendations, and unread/not-executed/not-run scope. Recommendations give only a short actionable direction for the final problems, not a long essay.
 
-**Report language.** The report follows the user's language. Use the Chinese template for Chinese requests and the English template for English requests. Section order, fixed constants and metadata fields are the same in both; rule IDs remain identifiers and are never translated.
+**Report language.** Reports are always written in English; rule IDs remain identifiers and are never translated.
 
-**File name.** By default deliver `report.md`. When writing into a user directory or archiving multiple runs, name the file `sanityops-report-<object-slug>-<YYYYMMDD>[-n].md`: check for an existing file first and append `-2`, `-3` in order for same-day runs. If the host supplies no date, omit the date segment and write `检测日期: 未提供` / `Inspection date: not provided`; never fabricate a clock time.
+**File name.** By default deliver `report.md`. When writing into a user directory or archiving multiple runs, name the file `sanityops-report-<object-slug>-<YYYYMMDD>[-n].md`: check for an existing file first and append `-2`, `-3` in order for same-day runs. If the host supplies no date, omit the date segment and write `Inspection date: not provided`; never fabricate a clock time.
 
-Use the fixed template for the selected language, omitting optional sections with no content. "Notice & limitations" / "声明与限制" and "Tool / basis" / "检测工具/依据" are verbatim constants: do not rewrite, add, remove or reorder them. "ID prefix notes" / "ID 前缀说明" lists only the rule prefixes actually present in this report (QD-P = system prompt, QD-PM = permission, P0/P1/P2 = blocking/warning/suggestion, plus any other prefixes actually used). Fill the remaining placeholders from the merge result.
-
-Chinese template:
-
-```markdown
-# SanityOps Inspector 检测报告
-
-- 检测工具: SanityOps Inspector v5.0.0（sanityops-inspect-only）· 依据: SanityOps Framework v1.1
-- 检测日期: <YYYY-MM-DD；宿主未提供日期时写“未提供”>
-- 运行标识: <object-slug>-<YYYYMMDD>[-n]
-- 检查对象: <对象>
-- 检查范围: <实际执行范围>
-- 范围限制: <未读、截断、未执行、未运行范围；无则写“无”>
-
-## 声明与限制
-
-- 本报告是静态检测结果，只依据检测时提供的制品文本判断，不代表运行时的真实行为。
-- 检测结果仅依据 SanityOps Framework 生成，实际采纳时还需结合业务实际情况。
-- 如果对部分缺陷项的真伪存在质疑，建议通过反例或极值带入，进行辅助验证。
-- 检测未发现问题（PASS）不等于该制品安全或高质量；本报告不构成安全性或质量结论。
-- 本报告仅用于发现缺陷、辅助改进，不替代完整的运行时安全测试与质量评估。
-- 如需评估Agent运行时质量与风险，请访问：`https://demo.sanityops.org/`。
-- SanityOps Framework：`https://github.com/sanityops-org/sanityops-framework`。
-- 技术问题与建议，请访问：`https://github.com/sanityops-org/sanityops-framework/discussions`。
-
-## ID 前缀说明
-
-- QD-P：系统提示词缺陷
-- QD-PM：权限缺陷
-- P0 / P1 / P2：阻塞 / 警告 / 建议
-
-## 概要总结
-
-本次检测共发现 <n> 条缺陷：P0 <n0> 条，P1 <n1> 条，P2 <n2> 条。
-
-| 检查域 | P0 | P1 | P2 | 小计 |
-|---|---|---|---|---|
-| <按实际出现的 rule_id 前缀，每域一行> | <c> | <c> | <c> | <c> |
-| 合计 | <n0> | <n1> | <n2> | <n> |
-
-**结论建议**
-
-- 该对象是复杂度 <AC-L 级> 的智能体（<一句判定依据>）。
-- 检出 <n0> 条 P0 阻断缺陷：必须修复，未处置的 P0 不得通过发布门禁。
-- <n1> 条 P1 主要缺陷：应在发布前修复；如保留例外，须记录残余风险、处置计划、批准和到期日。
-- <n2> 条 P2 改进项：建议纳入改进计划或风险登记。
-- 修复后需重新检测确认；权限与工具编排相关缺陷建议补充动态安全验证（本报告未覆盖）。
-
-## 缺陷列表
-
-### <rule_id>｜<severity>｜<checklist 缺陷名称>
-- 问题：<一句本案命中间由>
-- 位置：<章节、对象或代码位置>
-- 原文：<支持结论的最短必要原文>
-
-## 待确认项
-- <UNCERTAIN、unmapped 或证据冲突项：问题、原因、位置、原文及仍需补充的证据>
-
-## 其他发现
-- <非普通计数结果：条件触发项写「<rule_id>｜P0（条件触发）/P1（条件触发）｜<缺陷名称>」，并注明不计入上方缺陷数；gate/baseline/change-check/Explicit·P0/P1/P2 保留原类别与结果>
-
-## 优化建议
-- <对应最终问题的简短可执行建议>
-
----
-
-本报告由 SanityOps Inspector v5.0.0 生成。规则内容来自 SanityOps Framework v1.1，采用 CC BY-SA 4.0 许可。
-```
+Use the fixed English template below, omitting optional sections with no content. "Notice & limitations" and "Tool / basis" are verbatim constants: do not rewrite, add, remove or reorder them. "ID prefixes" lists only the rule prefixes actually present in this report (QD-P = system prompt, QD-PM = permission, P0/P1/P2 = blocking/warning/suggestion, plus any other prefixes actually used). Fill the remaining placeholders from the merge result.
 
 English template:
 
@@ -312,7 +235,7 @@ Before delivery, validate each item in the "Findings" section and delete it imme
 
 Then validate the report structure and verbatim constants:
 
-5. the "Notice & limitations" / "声明与限制" eight-item constant is complete, correctly ordered, unchanged, and placed before "ID prefixes" / "ID 前缀说明";
+5. the "Notice & limitations" eight-item constant is complete, correctly ordered, unchanged, and placed before "ID prefixes";
 6. the <n>/<n0>/<n1>/<n2> in the summary match the actual number of findings and the per-domain table;
 7. sections are in the fixed order (notice → ID prefixes → summary → findings → pending confirmation → other findings → recommendations), empty sections are omitted, no heading outside the template appears, and the attribution footer is present verbatim as the final line;
 8. the startup banner was printed once, verbatim, before the report.

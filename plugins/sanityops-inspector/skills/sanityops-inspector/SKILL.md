@@ -50,7 +50,6 @@ From the user, capture before starting:
 
 - **Path / target** — one file, a directory, a glob, or several files.
 - **Agent membership** — whether the artifacts belong to a single agent (`single agent`) or are an unrelated collection (`collection mode`). This decides whether cross-artifact / Permission / NL-B checks run.
-- **Report language** — the report follows the user's language; rule IDs stay as identifiers.
 
 Tier (L) and version are optional; both skills determine or record them when absent.
 
