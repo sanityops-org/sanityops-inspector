@@ -83,7 +83,7 @@ Install the skill folders under `plugins/sanityops-inspector/skills/` into your 
 
 - **Three artifact types qualify:** System Prompt, Skill (Markdown with `name`/`description` front matter), Tool Schema (JSON Schema / function-calling definitions).
 - **One agent at a time.** Up to 50 artifacts per run (1 Prompt + 1 Skill + up to 48 Tool Schemas).
-- **Size caps:** Tool Schema ≤ 2,000 tokens; System Prompt ≤ 30,000; Skill with referenced files ≤ 100,000; run total ≤ 200,000.
+- **Size limit:** each artifact ≤ 100 KB (about 100,000 bytes). If the input exceeds this limit or the 50-artifact cap, the inspector refuses to run and asks you to split it into batches — it never truncates or silently skips.
 - **Completeness decides depth.** A verbatim original runs every applicable rule; a summary is checked for contradictions only; an incomplete artifact is checked only on the fields present.
 
 ---

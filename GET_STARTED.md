@@ -47,7 +47,7 @@ Install the skill folders under `plugins/sanityops-inspector/skills/` into your 
 - Detect-only: it reads and reports; it never modifies your artifacts.
 - Static only: not a runtime security or quality gate.
 - Permission checks cover declared scope, not IAM/IdP configuration or runtime enforcement.
-- Input limits: up to 50 artifacts per run; 2,000 tokens per Tool Schema, 30,000 per System Prompt, 100,000 per Skill, 200,000 per run.
+- Input limits: up to 50 artifacts per run; each artifact ≤ 100 KB. If the input exceeds these limits, the inspector refuses to run and asks you to split it into batches — it never truncates.
 - A summary input is checked for contradictions only; an incomplete artifact is checked only on the fields present.
 
 ## Privacy
