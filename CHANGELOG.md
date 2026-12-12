@@ -2,6 +2,17 @@
 
 All notable changes to SanityOps Inspector are documented here. Releases follow the product version, which is shared by the plugin, the package and the three bundled skills.
 
+## 5.1.0 — 2026-12-12
+
+### Added
+
+- **`sanityops-relevance-only` skill (v1.0.1):** an optional, downstream, read-only impact-mapping layer. It consumes a `report.md` from `sanityops-inspect-only` and outputs candidate Impact Cards in `impact-report.md`, mapping each defect to attack surfaces, impact dimensions, mapping strength, candidate failure modes and RAG metrics via a self-contained `references/relevance-map.md`. It never re-judges a defect, never changes a severity, and never runs by default.
+- **Wrapper third step:** `sanityops-inspector` now offers an optional, user-confirmed impact-mapping step after delivering `report.md`. The flow stops at `report.md` unless the user explicitly confirms.
+
+### Changed
+
+- **Version alignment:** the plugin manifest and the three core skills (`sanityops-extract-only`, `sanityops-inspect-only`, `sanityops-inspector`) are aligned at 5.1.0. `sanityops-relevance-only` carries its own independent version (1.0.1).
+
 ## 5.0.0 — 2026-12-03
 
 ### Changed
