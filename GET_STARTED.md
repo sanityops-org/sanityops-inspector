@@ -24,11 +24,7 @@ Verify and update later:
 git clone https://github.com/sanityops-org/sanityops-inspector.git
 ```
 
-Install the skill folders under `plugins/sanityops-inspector/skills/` into your agent:
-
-- `sanityops-inspect-only/` — inspection only (use when the artifact or IR is ready)
-- `sanityops-extract-only/` — extraction only (find and segment artifacts in a document)
-- `sanityops-inspector/` — one command for extract + inspect
+Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` folder into your agent. Only this folder contains a `SKILL.md`; the bundled `components/` are internal and must stay inside it. Use `inspector` for extraction and inspection, including a single clean artifact.
 
 ## First run
 
@@ -59,7 +55,7 @@ Install the skill folders under `plugins/sanityops-inspector/skills/` into your 
 
 | Symptom | What it means |
 |---|---|
-| “Not executed — rule assets unavailable” | `packages/` or `checklists/` were not installed with the skill; reinstall the skill folder. |
+| “Not executed — rule assets unavailable” | The internal component's `packages/` or `checklists/` are missing; reinstall the complete inspector folder. |
 | Many items under “Pending confirmation” | The input was summarized, truncated or missing declarations the rules cannot verify; supply the original artifact. |
 | No cross-artifact or permission findings | Agent membership was declared as collection mode, or the artifacts have no real relationship. |
 

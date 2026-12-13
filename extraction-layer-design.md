@@ -1,7 +1,7 @@
 ---
 title: Pre-Inspection Extraction Layer — Design Rationale
 version: 0.5.3
-status: Explanatory document; the rules live in sanityops-extract-only/SKILL.md
+status: Explanatory document; the rules live in the inspector's internal extraction component
 execution_mode: pure-prompt (no scripts, zero dependencies)
 ---
 
@@ -9,7 +9,7 @@ execution_mode: pure-prompt (no scripts, zero dependencies)
 
 ## 0. What this document is
 
-**It contains no rules.** There is exactly one source of rules: [sanityops-extract-only/SKILL.md](plugins/sanityops-inspector/skills/sanityops-extract-only/SKILL.md). The glossary is also at the top of that file.
+**It contains no rules.** There is exactly one source of rules: [sanityops-extract-only/COMPONENT.md](plugins/sanityops-inspector/skills/sanityops-inspector/components/sanityops-extract-only/COMPONENT.md). The glossary is also at the top of that file.
 
 This document answers a different question: **why it is designed this way.** Each decision is followed by its basis, drawn from review discussion and from re-running against real cases. Read this before changing a rule, so that already-validated pitfalls are not re-entered.
 
