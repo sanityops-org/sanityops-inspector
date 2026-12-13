@@ -32,13 +32,7 @@ It is the free entry point to the [SanityOps Framework](https://github.com/sanit
 
 **Not covered:** Risk Implicit (dynamic exploitability), runtime Quality metrics, IAM/IdP configuration, PEP/PDP enforcement, runtime monitoring, and remediation. Those belong to the full SanityOps Platform.
 
----
-
-## How effective is it?
-
-Internal A/B comparisons (December 2026, three cases, one host model) suggest that the inspector is most consistent at finding **missing-declaration** defects: security boundaries, input sources and output contracts that should exist but do not. General LLM review often misses these. Coverage still depends on whether the rule set has a matching item and how completely the artifact was extracted.
-
-These are small-sample internal results, not a benchmark guarantee. Results vary with the host model and the input.
+Coverage depends on whether the rule set has a matching item and how completely the artifact was extracted.
 
 ---
 
@@ -86,6 +80,16 @@ The default deliverable is an English `report.md` containing the target, scope, 
 When archiving multiple runs, the file is named `sanityops-report-<object>-<YYYYMMDD>[-n].md`; same-day runs get `-2`, `-3` rather than a fabricated clock time.
 
 Every report ends with an attribution line crediting the tool and the rule license. It does **not** claim copyright over your artifacts or over the report body.
+
+---
+
+## Optional relevance: impact outlook
+
+Relevance adds a second, optional stage after static inspection. Once `report.md` is delivered, the inspector asks whether to map the findings to their potential quality and risk impacts. This stage never runs by default; it requires your explicit confirmation.
+
+It looks up graded findings in the bundled mapping table and records candidate impact associations, candidate failure-mode or RAG metric groups, and recommended validation directions. Strong findings are expanded into Impact Cards, while Medium and Conditional findings remain table rows. Unsupported rule IDs are reported as unmapped rather than guessed. The deliverable is `impact-report.md`.
+
+The result is a **candidate impact outlook**, not a security, risk, or quality verdict. It does not re-grade findings, alter the source report or inspected artifacts, perform dynamic testing, or examine external compensating controls.
 
 ---
 
