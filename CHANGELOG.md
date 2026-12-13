@@ -8,6 +8,7 @@ All notable changes to SanityOps Inspector are documented here. Releases follow 
 
 - **Single discoverable entry point.** Only `skills/sanityops-inspector/SKILL.md` remains a skill manifest. Extraction, inspection and relevance moved under `skills/sanityops-inspector/components/` and their manifests renamed to `COMPONENT.md`; hosts can no longer discover or invoke them as standalone skills. The wrapper reads these component documents directly and always runs extraction before inspection.
 - **Installation simplified and dependencies updated.** Install the complete inspector folder, including `components/`. `sanityops-doublecheck` now reads the internal component paths instead of invoking standalone child skills. Product version is 5.2.0 across the wrapper, extraction/inspection components, package and plugin manifest; the relevance component is 1.0.2.
+- **Relevance offer made mandatory.** Step 3 now requires the wrapper to ask about the optional relevance step as a turn boundary — in the same reply that delivers `report.md` — and to ask once more if the user gives no answer, rather than silently ending the run. The offer is skipped only when no interactive channel is available. Reverses the non-blocking behavior introduced in 5.1.1.
 
 ## 5.1.2 — 2026-12-13
 

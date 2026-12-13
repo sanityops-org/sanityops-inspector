@@ -42,7 +42,7 @@ First print the startup banner defined in `components/sanityops-inspect-only/COM
 
 1. Read `components/sanityops-extract-only/COMPONENT.md` and execute it on the input. It emits a two-layer IR (materialized as `{input_basename}.ir.md` when the host can write, plus an in-context copy). Do not skip this step. A compliant step 1 materializes the IR and hands it to step 2.
 2. Read `components/sanityops-inspect-only/COMPONENT.md`, then take the IR and execute its single-agent sequential flow (staged loading → Phase S → Phase M → one in-context merge → one report), loading its adjacent `packages/` and `checklists/` exactly as specified. Do not re-extract inside the inspect step; consume the IR as-is.
-3. After delivering `report.md`, ask the user whether to append the "defect → quality/risk impact mapping" step. Only on explicit confirmation, read and execute `components/sanityops-relevance-only/COMPONENT.md` on the `report.md` and deliver `impact-report.md`; on refusal or no confirmation, do not run it — the flow ends at `report.md`. If no interactive channel is available, skip the offer and end the run — the completed inspection is unaffected.
+3. After delivering `report.md`, you must ask the user whether to run the optional "defect → quality/risk impact mapping" step, and you must not end the run until you have asked. Make this ask a turn boundary: put the question in the same reply that delivers `report.md`; never treat "the flow ends at `report.md`" as a reason to skip it. On explicit confirmation, read and execute `components/sanityops-relevance-only/COMPONENT.md` on the `report.md` and deliver `impact-report.md`. On explicit refusal, end the run at `report.md`. If the user gives no answer, ask once more rather than silently dropping the offer; skip the offer only when no interactive channel is available, and then say the offer was skipped and why — the completed inspection is unaffected.
 
 ### 3.1 Failure & partial completion
 
@@ -64,12 +64,13 @@ Tier (L) and version are optional; the extraction and inspection components dete
 
 ## 5. Blocking confirmations (do not auto-run past these)
 
-Two structural gates may pause the run — surface them instead of guessing:
+Do not auto-run past these — surface them instead of guessing:
 
 1. **Directory / glob / multi-file input** — `sanityops-extract-only` §4.0 must present a candidate inventory and wait for the user's confirmation before extracting.
 2. **`agent membership: pending confirmation`** — do not run cross-artifact / permission / NL-B checks until the user chooses (a) confirm one agent, or (b) declare collection mode.
+3. **Optional impact-mapping offer (post-report)** — after `report.md` is delivered, ask the user whether to run `sanityops-relevance-only`; the run is not finished until this question has been asked and answered. Never auto-run it, and never silently skip the question.
 
-A single named artifact with a declared agent membership runs end to end with no interruption.
+A single named artifact with a declared agent membership runs end to end to `report.md` with no interruption; the post-report impact-mapping offer still follows.
 
 ## 6. What this does NOT do
 

@@ -4,3 +4,8 @@ handoff/
 
 # Local archive of pre-v5 docs and experiment artifacts (backup only, never published)
 _archive/
+
+# Inspection run artifacts (test runs, reports, IRs, timing logs — never published)
+runs/
+*.ir.md
+sanityops-report-*.md

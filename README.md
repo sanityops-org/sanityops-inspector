@@ -3,40 +3,49 @@
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-5.2.0-blue.svg)](package.json)
 
-A **dependency-free, detect-only inspector** for AI Agent logic artifacts — **System Prompt**, **Skill**, and **Tool Schema**. It reads them and reports defects; it never rewrites them.
+**Finds the defects in your agent's prompts, skills and tool schemas. You can go further and map their impact.**
 
-It is the free entry point to the [SanityOps Framework](https://github.com/sanityops-org/sanityops-framework), an open specification for the continuous governance of AI Agents.
+`sanityops-inspector` is a skill that runs inside your host model. It reads your agent's
+Logic Artifacts (system prompts, skills, tool schemas) and finds static defects against the
+SanityOps Inspect and Risk Explicit specifications. After the report, you can opt in to
+**Relevance** — an impact outlook that maps each finding to candidate attack surfaces and
+quality failure modes, along with the tests you should run.
 
----
+Inspection is the core. Relevance is an opt-in add-on.
 
-## Is it safe to run?
+It is the free entry point to the [SanityOps Framework](https://github.com/sanityops-org/sanityops-framework),
+an open specification for the continuous governance of AI Agents.
 
-- **Pure Markdown.** No scripts, no dependencies, no install hooks, no network calls. A host model executes the skill.
-- **Read-only on your artifacts.** It writes an inspection report (and, when you use the wrapper, the extracted IR). It never edits, patches or generates a fixed version of your files.
-- **Your data stays where you run it.** Whether content leaves your environment depends on the host model you use — the skill itself sends nothing.
-- **The result is static.** It judges the text you provide, not runtime behavior. A PASS is not a security or quality guarantee.
-
----
-
-## What it checks
-
-| Domain | What it looks for |
-|---|---|
-| **System Prompt** | Contradictions, missing boundaries, workflow gaps, missing failure handling, missing trust and security declarations |
-| **Skill** | Trigger and scope defects, input/output contract gaps, high-risk operations without human confirmation, failure handling |
-| **Tool Schema** | Name/behavior mismatch, over-broad authorization surface, parameter semantics, dangerous defaults, executable-context injection |
-| **Cross-artifact** | Contract, boundary, flow and cycle inconsistencies across Prompt ↔ Skill ↔ Tool |
-| **Permission** | Full 43-item proportionality set: whether permissions are explained by responsibilities and whether scope is properly limited |
-| **Risk Explicit** | Static classification and grading of dangerous expressions (34 subcategories) |
-| **Code contract** | Static checks on code fragments embedded in artifacts |
-
-**Not covered:** Risk Implicit (dynamic exploitability), runtime Quality metrics, IAM/IdP configuration, PEP/PDP enforcement, runtime monitoring, and remediation. Those belong to the full SanityOps Platform.
-
-Coverage depends on whether the rule set has a matching item and how completely the artifact was extracted.
+> Implements **SanityOps Inspect & Risk Explicit specs v1.1** · Relevance mapping from **framework v1.2** · Skill version **5.2.0** · Wake word: `inspector`
 
 ---
 
-## Install and run
+## Why this exists
+
+A linter checks the code you wrote. The defects that matter most in an agent are often the
+things you **didn't** write: a security boundary that's missing, an input source that's
+never declared, an output contract that doesn't exist, a retry limit that isn't stated.
+
+The core is inspection:
+
+1. **Inspect (always runs).** Find defects in each artifact and across artifacts — including
+   those *missing-declaration* defects — check permission proportionality, and flag
+   explicit risks.
+2. **Relevance (opt-in).** Map each finding to candidate attack surfaces and quality
+   failure modes, rate the mapping strength, and recommend what to verify.
+
+For example, inspection catches a prompt with no retry limit and a tool with no
+idempotency; the optional Relevance pass is what connects them to "duplicate submission on
+timeout" and tells you to test that.
+
+The mapping gives you **candidate associations plus verification suggestions**. It does
+not show causation. A mapped finding is not a confirmed exploit, a confirmed incident, or
+a confirmed root cause, and it never turns into a FAIL by itself. Its job is to tell you
+what to test next.
+
+---
+
+## Quick start
 
 **Claude Code (recommended)**
 
@@ -45,15 +54,35 @@ Coverage depends on whether the rule set has a matching item and how completely 
 /plugin install sanityops-inspector@sanityops
 ```
 
-Then use the `inspector` trigger word: *“inspector: inspect my system prompt”*, *“inspector: check this skill”*, or *“inspector: inspect these tool schemas”*.
-
 **Any agent**
 
 ```
 git clone https://github.com/sanityops-org/sanityops-inspector.git
 ```
 
-Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` folder into your agent. It is the only discoverable skill; its bundled `components/` directory contains extraction, inspection and optional impact mapping. Do not install or copy the components as separate skills. Use `inspector` for every extraction and inspection run.
+Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` folder into
+your agent. It is the only discoverable skill; its bundled `components/` directory contains
+extraction, inspection and the optional impact mapping. Do not install or copy the
+components as separate skills.
+
+Then point it at your artifacts and use the `inspector` trigger word: *"inspector: inspect
+my system prompt"*, *"inspector: check this skill"*, *"inspector: inspect these tool schemas"*.
+
+After `report.md` is delivered, you'll be **offered** the optional Relevance pass — it is
+not automatic and runs only if you confirm. That's the step that turns findings into a
+test plan.
+
+Outputs:
+
+| File | Content |
+| --- | --- |
+| `report.md` | Inspect + Risk Explicit findings, with severity (P0/P1/P2), rule IDs, evidence and location |
+| `{input_basename}.ir.md` | Extraction intermediate (two-layer IR) handed to the inspector |
+| `impact-report.md` | Relevance pass — generated only if you opt in |
+
+When archiving multiple runs, the report is named `sanityops-report-<object>-<YYYYMMDD>[-n].md`.
+Every report ends with an attribution line crediting the tool and the rule license; it does
+not claim copyright over your artifacts or the report body.
 
 **During a run**
 
@@ -64,52 +93,94 @@ Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` f
 
 ---
 
-## Inputs and limits
+## What it checks
 
-- **Three artifact types qualify:** System Prompt, Skill (Markdown with `name`/`description` front matter), Tool Schema (JSON Schema / function-calling definitions).
-- **One agent at a time.** Up to 50 artifacts per run (1 Prompt + 1 Skill + up to 48 Tool Schemas).
-- **Size limit:** each artifact ≤ 100 KB (about 100,000 bytes). If the input exceeds this limit or the 50-artifact cap, the inspector refuses to run and asks you to split it into batches — it never truncates or silently skips.
-- **Completeness decides depth.** A verbatim original runs every applicable rule; a summary is checked for contradictions only; an incomplete artifact is checked only on the fields present.
+| Area | Coverage |
+| --- | --- |
+| Inspect · Prompt | Logical defects (contradiction, mismatch, scope, redundancy, entailment) and checklist defects (structure, I/O, workflow, constraints, exceptions, examples) |
+| Inspect · Skill | QD-S-0 conformance + QD-S-1 to QD-S-5 (resource runaway, unbounded claims, ambiguous inference, failure expansion, permission overreach) |
+| Inspect · Tool | Structure, parameter constraints, high-risk operations, semantic clarity, schema change compatibility |
+| Inspect · Cross | Prompt→Skill, Prompt→Tool, Skill↔Tool, Skill↔Skill, Tool↔Tool, call cycles |
+| Inspect · Permission | Full **43 checks** across 6 groups (alignment, scope, granularity, propagation, boundary, auditability) |
+| Risk Explicit | Full **34 subcategories** across 4 families (NL-A, NL-B, NR-O, NR-S) |
+| Code contract | Static checks on code fragments embedded in artifacts |
+| Relevance (opt-in) | Forward mapping, condensed: defect → attack surface / failure mode → recommended verification |
 
----
+### Not covered
 
-## What the output looks like
+- **Risk Implicit** (dynamic attack execution in a shadow sandbox)
+- **Quality** evaluation (Tool-Agent task success rate, RAG-Agent output quality)
+- **Reverse diagnosis** (going from a failed quality test back to the defect). Relevance
+  here only maps forward.
+- **Remediation** — this skill is detect-only and never rewrites your artifacts.
+- Runtime monitoring, IAM/IdP configuration, PEP/PDP enforcement, or backend security
 
-The default deliverable is an English `report.md` containing the target, scope, findings by severity, rule IDs, evidence and recommendations. Rule IDs remain identifiers and are never translated.
-
-When archiving multiple runs, the file is named `sanityops-report-<object>-<YYYYMMDD>[-n].md`; same-day runs get `-2`, `-3` rather than a fabricated clock time.
-
-Every report ends with an attribution line crediting the tool and the rule license. It does **not** claim copyright over your artifacts or over the report body.
-
----
-
-## Optional relevance: impact outlook
-
-Relevance adds a second, optional stage after static inspection. Once `report.md` is delivered, the inspector asks whether to map the findings to their potential quality and risk impacts. This stage never runs by default; it requires your explicit confirmation.
-
-It looks up graded findings in the bundled mapping table and records candidate impact associations, candidate failure-mode or RAG metric groups, and recommended validation directions. Strong findings are expanded into Impact Cards, while Medium and Conditional findings remain table rows. Unsupported rule IDs are reported as unmapped rather than guessed. The deliverable is `impact-report.md`.
-
-The result is a **candidate impact outlook**, not a security, risk, or quality verdict. It does not re-grade findings, alter the source report or inspected artifacts, perform dynamic testing, or examine external compensating controls.
+Those belong to the full SanityOps Platform. Coverage depends on whether the rule set has
+a matching item and how completely the artifact was extracted.
 
 ---
 
-## Inspector vs Platform
+## Reading `impact-report.md` (opt-in)
 
-| Capability | Inspector (this skill) | Platform (full engine) |
-|---|---|---|
-| Analysis | Static inspection | Adds dynamic exploitability and runtime quality checks |
-| Result | Detection report; no remediation | Findings and remediation |
-| Delivery | Local, dependency-free skill | Full platform with archived, auditable evidence |
+Mapping strength means **"how urgently should this be verified,"** not "how severe is the
+defect." It does not replace P0/P1/P2.
 
-- **Open-source CLI** — same inspection locally, plus Platform sync: [sanityops-org/sanityops-cli](https://github.com/sanityops-org/sanityops-cli) (Apache 2.0).
-- **SanityOps Platform** — full engine: <https://demo.sanityops.org/> (invite-only).
-- **Enterprise self-hosted** — <mailto:hello@sanityops.org>.
+| Strength | Meaning | How it appears |
+| --- | --- | --- |
+| **Strong** | Directly widens an attack entry point, or is highly likely to cause the failure mode | Expanded **Impact Card** |
+| **Medium** | Can have impact under specific permission, data, tool or workflow conditions | Table row, with conditions |
+| **Conditional** | Depends on external knowledge, runtime environment, model behavior or business rules | Table row, as a candidate direction |
+| **Not applicable** | Current agent type, artifact type or runtime lacks the prerequisite for association | No recommendation is output |
+| **unmapped** | No rule supports a mapping | Listed, no recommendation — never guessed |
+
+### Example Impact Card
+
+```
+IMPACT CARD · Strong
+Finding     QD-PM-3.4  High-risk / irreversible operation not separated from routine ops  (P0)
+Artifact    tools/payments.json → transfer_funds
+Points to   AS-04, AS-05
+Impact      D2 (integrity), D3 (authorization)
+Verify      - Can one role both initiate and approve a transfer?
+            - Does the high-risk op run with the same permission as routine ops?
+            - Role impersonation test
+Not proven  This is a verification lead, not a confirmed exploit.
+```
+
+Medium and Conditional findings appear as compact rows:
+
+```
+| Finding | Points to | Strength | Condition | Suggested test |
+```
+
+The Relevance pass does not re-grade findings, alter the source report or inspected artifacts,
+perform dynamic testing, or examine external compensating controls.
 
 ---
 
-## License scope
+## Design constraints
 
-- **Rule content** (`SKILL.md`, `packages/`, `checklists/`): **CC BY-SA 4.0**.
+- **Report-only.** It never modifies your artifacts. Derived outputs are limited to the IR,
+  `report.md`, and — only after your confirmation — `impact-report.md`.
+- **Pure Markdown.** No scripts, no dependencies, no install hooks, no network calls.
+  Everything runs in the host model on your local workspace.
+- **Your data stays where you run it.** Whether content leaves your environment depends on
+  the host model you use — the skill itself sends nothing.
+- **Inputs:** System Prompt, Skill (Markdown with `name`/`description` front matter), Tool
+  Schema (JSON Schema / function-calling definitions). One agent at a time.
+- **Input size:** up to **50 artifacts per run, each ≤ 100 KB**. Larger inputs are refused
+  with a request to split them into batches — never auto-split, never truncated.
+- **Completeness decides depth.** A verbatim original runs every applicable rule; a summary
+  is checked for contradictions only; an incomplete artifact is checked only on the fields present.
+- **The result is static.** It judges the text you provide, not runtime behavior. Results
+  depend on the host model; a PASS is not a security or quality guarantee. Treat findings
+  as review input that needs human confirmation.
+
+---
+
+## License
+
+- **Rule content** (`SKILL.md`, `packages/`, `checklists/`, `components/`, `references/`): **CC BY-SA 4.0**. SanityOps specifications: CC BY-SA 4.0.
 - **Using this skill to inspect your own artifacts is not an adaptation.** Your artifacts and your project keep their own license. Share-Alike applies only to modified versions of this rule package.
 - **Embedding the capability in a product or service** should use `sanityops-cli` (Apache 2.0), not this CC BY-SA rule package.
 
@@ -126,8 +197,24 @@ The result is a **candidate impact outlook**, not a security, risk, or quality v
 
 ## FAQ
 
-**Is this the official SanityOps engine?**
-No. It is a condensed rule package executed by a host model. For the official result, use the SanityOps Platform.
+**Isn't this just a linter for agent logic contracts?**
+Linters check code, not agent logic contracts. This skill also checks for what's *missing* —
+an undeclared security boundary, input source, or output contract — which is the defect
+class the completeness checks are built for. The optional Relevance pass then connects findings
+like "no retry limit" and "no idempotency" to "duplicate submission on timeout" and tells
+you to test that.
 
-**Why not just use a linter or a general LLM review?**
-Linters check code, not agent logic contracts. A general LLM review catches written contradictions but often misses *missing-declaration* defects — the absence of a security boundary, an input source or an output contract — which is what the completeness checks are built for.
+**Does a Strong mapping mean my agent is vulnerable?**
+No. It means a test should be run soon. Only dynamic verification (Risk Implicit or
+Quality) can confirm a problem.
+
+**Why is Relevance optional?**
+It's off by default and offered only after the report. It costs more tokens, and some
+users only want the defect list. We still recommend running it.
+
+**Can it fix my prompts?**
+No. This skill is report-only and never rewrites your artifacts.
+
+**Is this the official SanityOps engine?**
+No. It's a condensed rule package run by your host model, so results can vary by model.
+The SanityOps Platform is the full engine with archived, auditable evidence.
