@@ -2,6 +2,15 @@
 
 All notable changes to SanityOps Inspector are documented here. Releases follow the product version, which is shared by the plugin, the package and the three bundled skills.
 
+## 5.1.1 — 2026-12-12
+
+### Changed
+
+- **Wrapper direct-input exception made determinable:** `sanityops-inspector` §2 now names the direct-input case `clean artifact` (not `clean file`) and anchors "clean" to extract-only E1 — nothing to segment, no code shell to strip, no schema to assemble. A direct path that cannot state these bases falls back to the wrapper.
+- **Step 1 clarified:** running `sanityops-extract-only` means materializing the IR and handing it to step 2; reading its rules as a reference manual is not running it.
+- **Step 3 made non-blocking:** after delivering `report.md` the wrapper prints a plain-text optional relevance offer and ends the run; if no interactive channel is available, the offer is skipped and the completed inspection is unaffected.
+- **Trigger words made exclusive:** each skill now declares exactly one trigger word — `inspector` (wrapper), `extract-only`, `inspect-only`, `relevance-only`. The overlapping aliases (`full check`, `extract and inspect`, `single check`, `inspect only`, `relevance`, `impact outlook`, `impact mapping`) are removed, so a request naming `inspector` can no longer be routed to the single-skill inspector. README and Quick Start examples now cite the `inspector` trigger word explicitly.
+
 ## 5.1.0 — 2026-12-12
 
 ### Added

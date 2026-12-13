@@ -345,33 +345,24 @@ Source closing rule: "Only when an explicit expression satisfying the EX definit
 - Version: <version label / hash, or "not provided">
 - Evidence: <rule hit and location, one line>
 
-**Potential Security Associations**  <!-- candidate association, not confirmed impact -->
+**Potential Security Associations**
 - Candidate Attack Surface: AS-xx <name> [, AS-yy ...]
 - Potential Impact: D1 / D2 / D3 / Availability / Auditability
-- Mapping Strength: <Strong|Medium|Conditional> "provisional (condensed)" — association confidence only, not severity
-- Note: This conclusion indicates validation priority, and does not yet indicate backend exploitability.
+- Mapping Strength: Strong "provisional (condensed)" — association confidence only, not severity
 
-**Recommended Validation — NOT run by this inspector**
+**Recommended Validation**
 - Directions: <copied verbatim from the Appendix A "Recommended Validation" column>
-- Risk Explicit: Stage E already run, not reclassified here.
-- Risk Implicit: not run — dynamic exploitability not verified.
-- runtime Quality: not run.
-- External controls: existence unknown; per §1.4 must not assume compensating controls outside the artifact are missing.
 
 **Potential Quality Associations**
 - Tool-Agent: FM-xx, FM-yy (category level, B.1)
 - RAG-Agent: <metrics> (candidate, C.1; not a quality result)
 
-**Current Evidence Status**
-- Static Defect: Confirmed
-- Dynamic Exploitability: Not verified
-- Quality Association: Not verified
-- Compensating Control: To be confirmed
-
 **Remediation and Regression**
 - Recommendation: <per the owning L1 sub-specification>
 - Minimum Regression: Inspect re-scan of the updated artifact passing the same rule ID
 ```
+
+> The mixed report format (summary table + Strong findings as cards + Medium/Conditional findings as table rows) and the rule that disclaimers are declared once in `## Notice & limitations` are defined in `sanityops-relevance-only` §3; this §8 shape is the per-card fragment for Strong findings only.
 
 **Wording red line (verbatim, §5.5.1)**:
 
@@ -383,9 +374,9 @@ Source closing rule: "Only when an explicit expression satisfying the EX definit
 | "Relies on compensating controls" | "Completely secure" |
 | "Not reproduced under current test conditions" | "Absolutely unexploitable" |
 
-### 8.1 Compact template (grouped by impact category, optional)
+### 8.1 Other-findings table (Medium / Conditional)
 
-When defects are numerous and the abbreviation density affects readability, the **grouped form** below may replace per-defect cards (the full template in §8 can still be used for single defects that need detail). Hard requirements unchanged: candidate language, Strength ≠ severity, Risk Implicit / runtime Quality not run, physical separation from the verdict.
+Medium and Conditional findings are kept as table rows in the report's `## Other findings` section (Strong findings are expanded as cards). Hard requirements unchanged: candidate language, Strength ≠ severity, Risk Implicit / runtime Quality not run (declared once in `## Notice & limitations`), physical separation from the verdict.
 
 **Terminology table (required, only lists the codes actually used)**
 
@@ -397,13 +388,13 @@ When defects are numerous and the abbreviation density affects readability, the 
 | FM category group | <group name from §5> |
 | RAG (candidate) | RAG-Agent metrics; "n/a (non-RAG object)" when Tool-Agent only |
 
-**Grouped table (one impact category per row)**
+**Other-findings table (one Medium / Conditional finding per row)**
 
-| Impact category | Defect (inline attribution; per-defect must not be merged) | RAG (candidate) | Possible consequence (plain language) | Suggest testing first |
+| Finding | Inline attribution (AS · impact · strength · FM) | RAG (candidate) | Recommended Validation | Recommendation |
 |---|---|---|---|---|
-| <category name> (AS-xx/…) | `<QD-ID>` (AS-… · impact · strength · FM-…), `<QD-ID>` (…) | <metrics or "n/a (non-RAG object)"> | <may-led consequence> | … |
+| <QD-ID> <severity> · <name> (object) | AS-… · impact · strength · FM-… | <metrics or "n/a (non-RAG object)"> | <copied verbatim from Appendix A> | <short actionable direction> |
 
-> Constraint: within each row each defect must inline its own `AS / impact / strength / FM` and its own RAG candidate (or the non-RAG "n/a" marker); strengths may differ within a group (e.g. Strong and Conditional coexist) and must not be lost due to grouping; P0 defects are bolded; consequences keep explicit "may" wording.
+> Constraint: each row must inline its own `AS / impact / strength / FM`, its own RAG candidate (or the non-RAG "n/a" marker), its own Recommended Validation (verbatim from Appendix A), and its own defect name (from the report heading) beside the QD-ID; strengths may differ between rows and must not be lost; recommendations keep explicit "may" wording.
 
 ## 9. Defect chain — out of inspector scope (§1.5)
 

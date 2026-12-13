@@ -3,7 +3,7 @@ name: sanityops-inspect-only
 version: 5.1.0
 implementation_tag: ARM308-SEQUENTIAL
 owner: Sanity AI Labs
-description: Trigger words: sanityops-inspect-only / single check / inspect only. Dependency-free, pure-Markdown inspection. Single-agent, sequential execution: the host model loads the IR and all applicable packages/checklists once into one context, then runs semantic discovery (S) and per-rule verdict (M) as two in-context phases, merges once, and writes one report. No sub-agents, no scripts, no intermediate candidate files, no duplicate findings export.
+description: Trigger word: inspect-only. Dependency-free, pure-Markdown inspection. Single-agent, sequential execution: the host model loads the IR and all applicable packages/checklists once into one context, then runs semantic discovery (S) and per-rule verdict (M) as two in-context phases, merges once, and writes one report. No sub-agents, no scripts, no intermediate candidate files, no duplicate findings export.
 license: CC BY-SA 4.0
 changelog: https://github.com/sanityops-org/sanityops-inspector/releases
 ---

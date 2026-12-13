@@ -1,8 +1,8 @@
 ---
 name: sanityops-inspector
-version: 5.1.0
+version: 5.1.1
 owner: Sanity AI Labs
-description: Trigger words: sanityops-inspector / full check / extract and inspect. Orchestration wrapper that runs the extraction layer (sanityops-extract-only) and the single-agent sequential S/M inspector (sanityops-inspect-only) back-to-back over one artifact or one artifact set. Use when you want a single request to both extract and inspect logic artifacts end to end.
+description: Trigger word: inspector. Orchestration wrapper that runs the extraction layer (sanityops-extract-only) and the single-agent sequential S/M inspector (sanityops-inspect-only) back-to-back over one artifact or one artifact set. Use when you want a single request to both extract and inspect logic artifacts end to end.
 license: CC BY-SA 4.0
 changelog: https://github.com/sanityops-org/sanityops-inspector/releases
 ---
@@ -31,7 +31,7 @@ Permission–responsibility mapping:
 
 - The user points at a directory, a glob, or several unlabeled files (needs extraction first).
 - The user wants "one command" to both extract and inspect, without two separate turns.
-- A single clean file (e.g. one `SKILL.md` or one `system_prompt.md`) may be handed to `sanityops-inspect-only` directly — this wrapper is optional then.
+- A single clean artifact (E1: already in a loadable form — nothing to segment, no code shell to strip, no schema to assemble) may be handed to `sanityops-inspect-only` directly — this wrapper is optional then. If any of those three still applies, this wrapper is required.
 
 Do not use when: the request only needs extraction, or only needs inspection, or asks to rewrite or fix the inspected artifacts.
 
@@ -39,9 +39,9 @@ Do not use when: the request only needs extraction, or only needs inspection, or
 
 First print the startup banner defined in `sanityops-inspect-only` §0, once, verbatim. Then run the two skills **in order, never in parallel, never out of order**, and finally offer the optional impact-mapping step:
 
-1. Run `sanityops-extract-only` on the input. It emits a two-layer IR (materialized as `{input_basename}.ir.md` when the host can write, plus an in-context copy). Do not skip this step.
+1. Run `sanityops-extract-only` on the input. It emits a two-layer IR (materialized as `{input_basename}.ir.md` when the host can write, plus an in-context copy). Do not skip this step. Reading `sanityops-extract-only` for its completeness / L rules is not running it — a compliant step 1 materializes the IR and hands it to step 2.
 2. Take the IR and run `sanityops-inspect-only`'s single-agent sequential flow (staged loading → Phase S → Phase M → one in-context merge → one report) on it, exactly as its SKILL.md specifies. Do not re-extract inside the inspect step; consume the IR as-is.
-3. After delivering `report.md`, ask the user whether to append the "defect → quality/risk impact mapping" step (`sanityops-relevance-only`). Only on explicit confirmation, run `sanityops-relevance-only` on the `report.md` and deliver `impact-report.md`; on refusal or no confirmation, do not run it — the flow ends at `report.md`.
+3. After delivering `report.md`, ask the user whether to append the "defect → quality/risk impact mapping" step (`sanityops-relevance-only`). Only on explicit confirmation, run `sanityops-relevance-only` on the `report.md` and deliver `impact-report.md`; on refusal or no confirmation, do not run it — the flow ends at `report.md`. If no interactive channel is available, skip the offer and end the run — the completed inspection is unaffected.
 
 ### 3.1 Failure & partial completion
 

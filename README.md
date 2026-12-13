@@ -59,7 +59,7 @@ These are small-sample internal results, not a benchmark guarantee. Results vary
 /plugin install sanityops-inspector@sanityops
 ```
 
-Then say: *“inspect my system prompt”*, *“check this skill”*, or *“inspect these tool schemas”*.
+Then use the `inspector` trigger word: *“inspector: inspect my system prompt”*, *“inspector: check this skill”*, or *“inspector: inspect these tool schemas”*.
 
 **Any agent**
 

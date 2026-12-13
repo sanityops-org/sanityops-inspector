@@ -2,7 +2,7 @@
 name: sanityops-relevance-only
 version: 1.0.1
 owner: Sanity AI Labs
-description: Trigger words: relevance / impact outlook / impact mapping. Downstream, optional, read-only impact-mapping layer that consumes a sanityops-inspect-only report.md and outputs candidate Impact Cards per defect. Never auto-run with sanityops-inspector or sanityops-inspect-only; it runs only after explicit user confirmation, or when invoked directly by its trigger words.
+description: Trigger word: relevance-only. Downstream, optional, read-only impact-mapping layer that consumes a sanityops-inspect-only report.md and outputs candidate Impact Cards per defect. Never auto-run with sanityops-inspector or sanityops-inspect-only; it runs only after explicit user confirmation, or when invoked directly by its trigger word.
 license: CC BY-SA 4.0
 changelog: https://github.com/sanityops-org/sanityops-inspector/releases
 ---
@@ -61,7 +61,7 @@ Do not read the inspected artifacts or the IR — impact mapping consumes the re
 
 ### 2.2 Parse
 
-Parse only the `## Findings` section of the source report. Each heading `### <rule_id> | <severity> | <name>` is one mapping unit (one card). Extract from each unit:
+Parse only the `## Findings` section of the source report. Each heading `### <rule_id> | <severity> | <name>` is one mapping unit (one card for a Strong finding, one table row otherwise). Extract from each unit:
 
 - `rule_id`, `severity`, `name` — from the heading;
 - `location` — from the `- Location:` line (this carries the object information; the v5 report has no separate `Object:` field);
@@ -87,15 +87,16 @@ Then attach the candidate failure modes and RAG metrics:
 
 FM (§5) is the Tool-Agent candidate; RAG metrics (§6) is the RAG-Agent candidate — both are candidate associations, not agent-type verdicts. Apply them by the source report's object as a heuristic only (object tier is not an agent-type verdict): treat a skill/tool object (OR-L) as a Tool-Agent context, so output FM and mark the RAG line "candidate; may not apply to a non-RAG object"; treat a prompt whose report describes retrieval/knowledge use as a RAG-Agent context, so output RAG metrics and mark the FM line "candidate; may not apply"; when the object type is unclear, output both and mark both "candidate".
 
-### 2.4 Fill cards
+### 2.4 Fill cards and rows
 
-One Impact Card per finding, using the card structure in §3. Apply these hard rules:
+The report body uses a mixed format (§3): **Strong** findings are expanded into one Impact Card each, and **Medium / Conditional** findings are kept as one table row each in "Other findings". Apply these hard rules:
 
-- **Field split.** Mapping-table facts (AS / Impact / Strength / Recommended Validation / rule_id) are copied verbatim. Unverifiable fields (Dynamic Exploitability, Quality Association, Compensating Control, Version) are fixed to "Not verified" / "To be confirmed" / "not provided" — never fabricated to make the card look complete.
+- **Strong → card.** Only Strong findings get a full card — they are the starting point for the follow-up dynamic test; Medium and Conditional findings stay as table rows and are never expanded into cards.
+- **Field split.** Mapping-table facts (AS / Impact / Strength / Recommended Validation / rule_id) are copied verbatim. Unverifiable fields (Dynamic Exploitability, Quality Association, Compensating Control) are fixed to "Not verified" / "To be confirmed" — never fabricated to make the output look complete.
 - **Candidate wording.** Every association line uses "candidate / may / needs verification". Forbidden: "will cause / guarantees / proves / has been attacked / is caused by".
 - **strength ≠ severity.** Strength is copied from the row and marked "provisional (condensed) — association confidence only, not severity"; it never replaces or changes the P0/P1/P2 in the heading.
 - **No EX, no chains.** Never derive an EX code, and never construct or report defect chains (`SC-*` / `QC-TA-*` / `QC-RA-*`).
-- **Not run.** Every card states that Risk Implicit and runtime Quality were not run; it must not assume external compensating controls are missing.
+- **Not run.** The statements that Risk Implicit and runtime Quality were not run, and that external compensating controls were not examined, are declared once in `## Notice & limitations`; a card or table row must not repeat them and must not assume external compensating controls are missing.
 
 ### 2.5 Write the report once
 
@@ -109,7 +110,7 @@ After writing, deliver `impact-report.md` directly. Do not also write `report.md
 
 ## 3. Impact report template (verbatim)
 
-Fill the placeholders from the mapping result. `Notice & limitations` and the `Tool` line are verbatim constants. The `## Impact Cards` section repeats one card per finding; the first card below is the fixed shape, and each subsequent card follows it.
+Fill the placeholders from the mapping result. `Notice & limitations` and the `Tool` line are verbatim constants. The report body uses a mixed format: a summary table, Strong findings expanded as Impact Cards, and Medium / Conditional findings kept as table rows. The disclaimers live in `## Notice & limitations` and are not repeated inside cards or rows.
 
 ```markdown
 # SanityOps Impact Outlook Report
@@ -135,9 +136,7 @@ Fill the placeholders from the mapping result. `Notice & limitations` and the `T
 
 ## ID prefixes
 
-- QD-S: skill defects
-- QD-SS: skill–skill consistency defects
-- QD-PM: permission defects
+- <defect prefix actually present>: <meaning>
 - AS-: attack surface
 - D1 / D2 / D3: confidentiality / integrity / authorization impact
 - FM-: failure mode (Tool-Agent candidate)
@@ -145,12 +144,12 @@ Fill the placeholders from the mapping result. `Notice & limitations` and the `T
 
 ## Summary
 
-<k> impact cards were generated from <n> findings: Strong <s>, Medium <m>, Conditional <c>.
+<n> findings mapped: Strong <s>, Medium <m>, Conditional <c>. Strong findings are expanded as impact cards; Medium and Conditional findings are kept as table rows.
 
-| Domain | Strong | Medium | Conditional | Cards |
+| Domain | Strong (cards) | Medium | Conditional | Mapped |
 |---|---:|---:|---:|---:|
 | <one row per defect prefix actually mapped> | <c> | <c> | <c> | <c> |
-| Total | <s> | <m> | <c> | <k> |
+| Total | <s> | <m> | <c> | <n> |
 
 **Conclusion**
 
@@ -158,7 +157,9 @@ Fill the placeholders from the mapping result. `Notice & limitations` and the `T
 - The dominant candidate attack surface is <AS-xx …>, from <plain-language cause>.
 - These are candidate associations only; dynamic exploitability and runtime quality were not verified by this inspector.
 
-## Impact Cards
+## Impact Cards (Strong)
+
+<One full card per Strong finding — they are expanded first because they are the starting point for the follow-up dynamic test.>
 
 ### Impact Card: <QD-ID> | <short defect name> | <P0/P1/P2> (scope)
 
@@ -167,31 +168,29 @@ Fill the placeholders from the mapping result. `Notice & limitations` and the `T
 - Location: <copied from the source report>
 - Evidence: <copied Original text, one line>
 
-**Potential Security Associations**  <!-- candidate, not confirmed -->
+**Potential Security Associations**
 - Candidate Attack Surface: AS-xx <name> [, AS-yy ...]
 - Potential Impact: D1 / D2 / D3 / Availability / Auditability
-- Mapping Strength: <Strong|Medium|Conditional> "provisional (condensed)" — association confidence only, not severity
-- Note: This conclusion indicates validation priority, and does not yet indicate backend exploitability.
+- Mapping Strength: Strong "provisional (condensed)" — association confidence only, not severity
 
-**Recommended Validation — NOT run by this inspector**
+**Recommended Validation**
 - Directions: <copied verbatim from the Appendix A "Recommended Validation" column>
-- Risk Implicit: not run — dynamic exploitability not verified.
-- runtime Quality: not run.
-- External controls: existence unknown; must not assume they are missing.
 
 **Potential Quality Associations**
 - Tool-Agent: FM-xx, FM-yy (category level)
 - RAG-Agent: <metrics> (candidate; not a quality result)
 
-**Current Evidence Status**
-- Static Defect: Confirmed
-- Dynamic Exploitability: Not verified
-- Quality Association: Not verified
-- Compensating Control: To be confirmed
-
 **Remediation and Regression**
 - Recommendation: <seeded from the source finding's Problem line; keep it generic and aligned with the defect's owning domain>
 - Minimum Regression: Inspect re-scan of the updated artifact passing the same rule ID
+
+## Other findings (Medium / Conditional)
+
+<One table row per Medium or Conditional finding; Strong findings are already expanded above and are not repeated here. Each row keeps its own AS · impact · strength · FM and its own RAG candidate; "may" wording is required.>
+
+| Finding | AS · Impact · Strength | FM / RAG (candidate) | Recommended Validation | Recommendation |
+|---|---|---|---|---|
+| <rule_id> <severity> · <short defect name> (object) | AS-xx · Dx · <Strength> | FM-xx · <metrics or "n/a (non-RAG object)"> | <copied verbatim from Appendix A> | <short actionable direction> |
 
 ## Unmapped findings
 
@@ -206,13 +205,13 @@ Fill the placeholders from the mapping result. `Notice & limitations` and the `T
 Generated by SanityOps Impact Outlook v1.0.1. Mapping content from SanityOps Framework relevance v1.2; defect definitions from Framework v1.1, licensed under CC BY-SA 4.0.
 ```
 
-`## Impact Cards` holds only mapped findings. Unmapped findings go only to `## Unmapped findings`, never into the card count. The `## ID prefixes` section lists only the prefixes actually present in this report (defect prefixes from the source report, plus the AS/D/FM/strength prefixes actually used).
+`## Impact Cards (Strong)` holds only Strong findings. `## Other findings (Medium / Conditional)` holds only Medium and Conditional findings. Unmapped findings go only to `## Unmapped findings`, never into the card count or the other-findings table. The `## ID prefixes` section lists only the prefixes actually present in this report (defect prefixes from the source report, plus the AS/D/FM/strength prefixes actually used).
 
-### 3.1 Compact grouped form (optional)
+### 3.1 Other-findings table (Medium / Conditional)
 
-When the source report has many findings (roughly 20 or more), the `## Impact Cards` section may use the grouped form instead of one full card per finding. The hard requirements are unchanged: candidate language, strength ≠ severity, Risk Implicit / runtime Quality not run, physical separation from the verdict. In the grouped form, P0 findings are bolded, and each finding keeps its own inline `AS · impact · strength · FM` and its own RAG candidate (or the non-RAG "n/a" marker); strengths may differ within a group and must not be lost.
+Medium and Conditional findings stay in the `## Other findings` table rather than cards. The hard requirements are unchanged: candidate language, strength ≠ severity, Risk Implicit / runtime Quality not run (declared once in `## Notice & limitations`), physical separation from the verdict. Each row keeps its own inline `AS · impact · strength · FM` and its own RAG candidate (or the non-RAG "n/a" marker); strengths may differ between rows and must not be lost. Each row carries its short defect name (from the report heading) beside the rule_id, so a bare rule_id never appears alone; append the object in parentheses when several findings share one rule_id.
 
-Use a terminology table listing only the codes actually used, then one table per defect domain actually mapped. Each row is one finding:
+Use a terminology table listing only the codes actually used, then the other-findings table. Each row is one Medium / Conditional finding:
 
 | Code | Meaning |
 |---|---|
@@ -221,26 +220,24 @@ Use a terminology table listing only the codes actually used, then one table per
 | Strong / Medium / Conditional | Association strength (= validation priority, not severity) |
 | RAG (candidate) | RAG-Agent metrics; "n/a (non-RAG object)" when the object is treated as Tool-Agent only |
 
-**QD-P (n)**
+| Finding | Inline attribution (AS · impact · strength · FM) | RAG (candidate) | Recommended Validation | Recommendation |
+|---|---|---|---|---|
+| <rule_id> <severity> · <short defect name> (object) | AS-xx, AS-yy · D1, D2 · Medium · FM-xx | <metrics; "n/a (non-RAG object)" when Tool-Agent only> | <copied verbatim from Appendix A> | <short actionable direction> |
 
-| Finding | Inline attribution (AS · impact · strength · FM) | RAG (candidate) | Possible consequence |
-|---|---|---|---|
-| **<rule_id>** <severity> | AS-xx, AS-yy · D1, D2 · Strong · FM-xx | <metrics; "n/a (non-RAG object)" when Tool-Agent only> | <plain-language consequence with explicit "may" wording> |
-
-Repeat the `<domain> (n)` table for each defect domain actually mapped (QD-S, QD-T, QD-ST, QD-PM, QD-PS, …). Keep `## Unmapped findings` only when there is something to list.
+Repeat the table for every defect domain actually mapped (QD-T, QD-ST, QD-PM, QD-PS, …). Keep `## Unmapped findings` only when there is something to list.
 
 ## 4. Exit validation (final filter)
 
 Before delivery, validate each card and the report structure against the loaded mapping table and the report itself; do not re-read the source artifacts or re-run inspection:
 
-1. every card's `rule_id` exists in the source `## Findings` and hits `references/relevance-map.md` §4 (or is a documented group-level `QD-PM` hit); unmapped IDs are in `## Unmapped findings`, never fabricated into a card;
-2. every association / consequence line carries explicit candidate wording ("candidate / may / can / needs verification"), and no card uses forbidden causal wording ("will cause / guarantees / proves / has been attacked / is caused by");
-3. no card mixes `Strength` with `severity`; the P0/P1/P2 in the heading is unchanged from the source report;
-4. no EX code (`NL-*` / `NR-*`) and no defect-chain ID (`SC-*` / `QC-TA-*` / `QC-RA-*`) appears in any card;
-5. every card states Risk Implicit and runtime Quality are not run, and does not assert compensating controls are missing;
+1. every card's or table row's `rule_id` exists in the source `## Findings` and hits `references/relevance-map.md` §4 (or is a documented group-level `QD-PM` hit); unmapped IDs are in `## Unmapped findings`, never fabricated into a card or row;
+2. every association / consequence line carries explicit candidate wording ("candidate / may / can / needs verification"), and no card or row uses forbidden causal wording ("will cause / guarantees / proves / has been attacked / is caused by");
+3. no card or row mixes `Strength` with `severity`; the P0/P1/P2 in the heading is unchanged from the source report;
+4. no EX code (`NL-*` / `NR-*`) and no defect-chain ID (`SC-*` / `QC-TA-*` / `QC-RA-*`) appears in any card or row;
+5. Risk Implicit and runtime Quality are declared not run once in `## Notice & limitations`; no card or row repeats them or asserts compensating controls are missing;
 6. the "Notice & limitations" eight-item constant is complete, correctly ordered, unchanged, and placed before "ID prefixes";
-7. the `<k>/<s>/<m>/<c>` in the summary match the actual card count and the per-domain table; the `Tool` line and the attribution footer are present verbatim;
-8. sections are in the fixed order (notice → ID prefixes → summary → impact cards → unmapped findings → recommendations), empty sections are omitted, and no heading outside the template appears.
+7. the `<n>/<s>/<m>/<c>` in the summary match the actual counts and the per-domain table; the card count equals the Strong count `<s>` (only Strong findings are expanded as cards); the `Tool` line and the attribution footer are present verbatim;
+8. sections are in the fixed order (notice → ID prefixes → summary → impact cards → other findings → unmapped findings → recommendations), empty sections are omitted, and no heading outside the template appears.
 
 After validation, deliver `impact-report.md`.
 

@@ -9,7 +9,7 @@ A dependency-free, detect-only inspector for AI Agent logic artifacts (**System 
 /plugin install sanityops-inspector@sanityops
 ```
 
-Then say: *“inspect my system prompt”*, *“check this skill”*, or *“inspect these tool schemas”*.
+Then use the `inspector` trigger word: *“inspector: inspect my system prompt”*, *“inspector: check this skill”*, or *“inspector: inspect these tool schemas”*.
 
 Verify and update later:
 
