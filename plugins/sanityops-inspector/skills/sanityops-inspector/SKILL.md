@@ -1,6 +1,6 @@
 ---
 name: sanityops-inspector
-version: 5.1.1
+version: 5.1.2
 owner: Sanity AI Labs
 description: Trigger word: inspector. Orchestration wrapper that runs the extraction layer (sanityops-extract-only) and the single-agent sequential S/M inspector (sanityops-inspect-only) back-to-back over one artifact or one artifact set. Use when you want a single request to both extract and inspect logic artifacts end to end.
 license: CC BY-SA 4.0
@@ -31,7 +31,8 @@ Permission–responsibility mapping:
 
 - The user points at a directory, a glob, or several unlabeled files (needs extraction first).
 - The user wants "one command" to both extract and inspect, without two separate turns.
-- A single clean artifact (E1: already in a loadable form — nothing to segment, no code shell to strip, no schema to assemble) may be handed to `sanityops-inspect-only` directly — this wrapper is optional then. If any of those three still applies, this wrapper is required.
+- **Mandatory entry: `inspector` always routes to this wrapper, and this wrapper always runs both steps.** Even a single clean artifact (E1: nothing to segment, no code shell to strip, no schema to assemble) must still pass through `sanityops-extract-only` — it then emits a trivial IR (one artifact, completeness = Complete). Do NOT judge an input "clean enough to skip extraction" and hand it straight to `sanityops-inspect-only`; that judgement is exactly the bypass this wrapper exists to remove.
+- The only way to reach `sanityops-inspect-only` alone is the user explicitly naming `inspect-only`. Naming `inspector` can never mean `inspect-only`.
 
 Do not use when: the request only needs extraction, or only needs inspection, or asks to rewrite or fix the inspected artifacts.
 

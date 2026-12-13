@@ -2,6 +2,12 @@
 
 All notable changes to SanityOps Inspector are documented here. Releases follow the product version, which is shared by the plugin, the package and the three bundled skills.
 
+## 5.1.2 — 2026-12-13
+
+### Fixed
+
+- **Entry point hardened: `inspector` can no longer route to the sub-skill.** `sanityops-inspector` §2 now states unconditionally that the `inspector` trigger word always enters the wrapper and the wrapper always runs extract → inspect, including for a single clean E1 artifact (extract then emits a trivial IR). The previous "clean artifact may skip the wrapper" exception is removed, and with it the self-judgement branch that let the executor bypass extraction. `sanityops-inspect-only` now declares that it is standalone only when the user explicitly names `inspect-only`; under `inspector` it runs as a wrapper component and consumes only the wrapper's IR. Resolves the repeat bypass reported on the taxi-travel-assistant case.
+
 ## 5.1.1 — 2026-12-12
 
 ### Changed

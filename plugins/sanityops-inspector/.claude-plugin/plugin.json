@@ -1,6 +1,6 @@
 {
   "name": "sanityops-inspector",
-  "version": "5.1.0",
+  "version": "5.1.2",
   "description": "Detect-only inspector for AI Agent logic artifacts (System Prompt, Skill, Tool Schema) based on the SanityOps Framework v1.1. Single-agent sequential S/M inspection. Pure skill — no hooks, no MCP servers, no scripts.",
   "author": {
     "name": "Sanity AI Labs",
