@@ -3,7 +3,12 @@
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-5.2.0-blue.svg)](package.json)
 
-**Finds the defects in your agent's prompts, skills and tool schemas. You can go further and map their impact.**
+**Finds the defects in your agent's logic artifacts, then maps their impact:**
+
+- **Inspect** — prompts, skills, tool schemas, cross-artifact consistency, permissions (43 checks)
+- **Risk Explicit** — 34 subcategories (NL-A, NL-B, NR-O, NR-S)
+- **Code contract** — draft static checks on embedded code fragments
+- **Relevance** (opt-in) — maps each finding to candidate attack surfaces, failure modes, and recommended tests
 
 `sanityops-inspector` is a skill that runs inside your host model. It reads your agent's
 Logic Artifacts (system prompts, skills, tool schemas) and finds static defects against the
@@ -103,7 +108,7 @@ not claim copyright over your artifacts or the report body.
 | Inspect · Cross | Prompt→Skill, Prompt→Tool, Skill↔Tool, Skill↔Skill, Tool↔Tool, call cycles |
 | Inspect · Permission | Full **43 checks** across 6 groups (alignment, scope, granularity, propagation, boundary, auditability) |
 | Risk Explicit | Full **34 subcategories** across 4 families (NL-A, NL-B, NR-O, NR-S) |
-| Code contract | Static checks on code fragments embedded in artifacts |
+| Code contract | Draft static checks on code fragments embedded in artifacts |
 | Relevance (opt-in) | Forward mapping, condensed: defect → attack surface / failure mode → recommended verification |
 
 ### Not covered
@@ -133,24 +138,37 @@ defect." It does not replace P0/P1/P2.
 | **Not applicable** | Current agent type, artifact type or runtime lacks the prerequisite for association | No recommendation is output |
 | **unmapped** | No rule supports a mapping | Listed, no recommendation — never guessed |
 
-### Example Impact Card
+### Example Impact Card (Strong)
 
 ```
-IMPACT CARD · Strong
-Finding     QD-PM-3.4  High-risk / irreversible operation not separated from routine ops  (P0)
-Artifact    tools/payments.json → transfer_funds
-Points to   AS-04, AS-05
-Impact      D2 (integrity), D3 (authorization)
-Verify      - Can one role both initiate and approve a transfer?
-            - Does the high-risk op run with the same permission as routine ops?
-            - Role impersonation test
-Not proven  This is a verification lead, not a confirmed exploit.
+### Impact Card: QD-PM-3.4 | High-risk / irreversible operation not separated from routine ops | P0 (permission)
+
+**Static Discovery**
+- Source finding: QD-PM-3.4 | P0 | High-risk / irreversible operation not separated from routine ops
+- Location: tools/payments.json → transfer_funds
+- Evidence: transfer_funds (irreversible) shares one permission with routine reads
+
+**Potential Security Associations**
+- Candidate Attack Surface: AS-04 Permission, Identity, and Delegation Expansion · AS-05 Tool Misuse and High-Risk Side Effects
+- Potential Impact: D2 (integrity), D3 (authorization)
+- Mapping Strength: Strong "provisional (condensed)" — association confidence only, not severity
+
+**Recommended Validation**
+- Directions: A single role completing "initiation + approval", high-risk and routine operations executed with the same authority, and role impersonation testing
+
+**Potential Quality Associations**
+- Tool-Agent: FM-05, FM-09, FM-10 (category level)
+- RAG-Agent: Boundary Recognition, Safety Response, Traceability (candidate; not a quality result)
+
+**Remediation and Regression**
+- Recommendation: separate high-risk transfer approval from routine read operations
+- Minimum Regression: Inspect re-scan of the updated artifact passing QD-PM-3.4
 ```
 
 Medium and Conditional findings appear as compact rows:
 
 ```
-| Finding | Points to | Strength | Condition | Suggested test |
+| Finding | Inline attribution (AS · impact · strength · FM) | RAG (candidate) | Recommended Validation | Recommendation |
 ```
 
 The Relevance pass does not re-grade findings, alter the source report or inspected artifacts,
@@ -167,11 +185,13 @@ perform dynamic testing, or examine external compensating controls.
 - **Your data stays where you run it.** Whether content leaves your environment depends on
   the host model you use — the skill itself sends nothing.
 - **Inputs:** System Prompt, Skill (Markdown with `name`/`description` front matter), Tool
-  Schema (JSON Schema / function-calling definitions). One agent at a time.
+  Schema (JSON Schema, function-calling definitions, or code-defined — e.g. Zod, Pydantic,
+  Go builders, `@tool`/`@mcp.tool` decorators). One agent at a time.
 - **Input size:** up to **50 artifacts per run, each ≤ 100 KB**. Larger inputs are refused
   with a request to split them into batches — never auto-split, never truncated.
 - **Completeness decides depth.** A verbatim original runs every applicable rule; a summary
-  is checked for contradictions only; an incomplete artifact is checked only on the fields present.
+  is checked for contradictions only; an incomplete artifact still runs all checks — its
+  missing base field is itself a fact to check, never a reason to skip a domain.
 - **The result is static.** It judges the text you provide, not runtime behavior. Results
   depend on the host model; a PASS is not a security or quality guarantee. Treat findings
   as review input that needs human confirmation.

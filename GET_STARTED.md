@@ -1,6 +1,6 @@
 # SanityOps Inspector — Quick Start
 
-A dependency-free, detect-only inspector for AI Agent logic artifacts (**System Prompt / Skill / Tool Schema**), built on SanityOps Framework v1.1.
+A dependency-free, detect-only inspector for AI Agent logic artifacts (**System Prompt / Skill / Tool Schema**) — Inspect (including Cross and Permission), Risk Explicit, and draft code-contract checks, plus an optional Relevance pass — built on the SanityOps Inspect and Risk Explicit specs v1.1 and Relevance v1.2.
 
 ## Option 1: Claude Code (recommended)
 
@@ -30,12 +30,14 @@ Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` f
 
 1. **Banner first.** The run starts with a fixed three-line banner showing the product name, version, license and the target being inspected.
 2. **Input confirmation.** For a directory, glob or several unlabeled files, the skill lists candidate artifacts and waits for your confirmation before extracting.
-3. **Agent membership.** If artifacts may belong to different agents, it asks you to confirm one agent or declare collection mode. Cross-artifact and permission checks do not run until you answer.
-4. **Report language.** The report is written in English; rule IDs (`QD-P-*`, `QD-PM-*`, `EX-*`, …) stay as identifiers.
+3. **Agent membership.** If artifacts may belong to different agents, it asks you to confirm one agent or declare collection mode. Cross-artifact, Permission and NL-B checks do not run until you answer.
+4. **Report language.** The report is written in English; rule IDs (for example `QD-*`, `QC-*`, `NL-*`, and `NR-*`) stay as identifiers.
 
 ## What you get
 
-- One `report.md`: banner, metadata (tool version, inspection date, run ID), notice and limitations, summary by domain and severity, findings with location and original text, pending items, other findings, recommendations, and an attribution footer.
+- An extraction intermediate (`{input_basename}.ir.md`) handed to the inspector.
+- One `report.md`: metadata (tool version, inspection date, run ID), notice and limitations, summary by domain and severity, findings with location and original text, pending items, other findings, recommendations, and an attribution footer.
+- After `report.md`, you are offered the optional Relevance pass; on confirmation you get `impact-report.md`. It never runs by default.
 - Default file name is `report.md`; archived runs use `sanityops-report-<object>-<YYYYMMDD>[-n].md`.
 
 ## Boundaries
@@ -44,7 +46,7 @@ Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` f
 - Static only: not a runtime security or quality gate.
 - Permission checks cover declared scope, not IAM/IdP configuration or runtime enforcement.
 - Input limits: up to 50 artifacts per run; each artifact ≤ 100 KB. If the input exceeds these limits, the inspector refuses to run and asks you to split it into batches — it never truncates.
-- A summary input is checked for contradictions only; an incomplete artifact is checked only on the fields present.
+- A summary input is checked for contradictions only; an incomplete artifact still runs all checks — its missing base field is itself a fact to check, never a reason to skip a domain.
 
 ## Privacy
 
@@ -56,8 +58,8 @@ Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` f
 | Symptom | What it means |
 |---|---|
 | “Not executed — rule assets unavailable” | The internal component's `packages/` or `checklists/` are missing; reinstall the complete inspector folder. |
-| Many items under “Pending confirmation” | The input was summarized, truncated or missing declarations the rules cannot verify; supply the original artifact. |
-| No cross-artifact or permission findings | Agent membership was declared as collection mode, or the artifacts have no real relationship. |
+| Many items under “Pending confirmation” | Items are UNCERTAIN, unmapped, or have insufficient or conflicting evidence. Supply the original artifact and any missing declarations or evidence; unmapped items may stay pending until a matching rule exists. |
+| No cross-artifact or permission findings | The checks ran and found no reportable defects, or they did not run (collection mode, or no real relationship between artifacts). |
 
 ## Feedback
 
