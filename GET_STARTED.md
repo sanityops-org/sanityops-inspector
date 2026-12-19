@@ -1,6 +1,6 @@
 # SanityOps Inspector — Quick Start
 
-A dependency-free, detect-only inspector for AI Agent logic artifacts (**System Prompt / Skill / Tool Schema**) — Inspect (including Cross and Permission), Risk Explicit, and draft code-contract checks, plus an optional Relevance pass — built on the SanityOps Inspect and Risk Explicit specs v1.1 and Relevance v1.2.
+A dependency-free, detect-only inspector for AI Agent logic artifacts (**System Prompt / Skill / Tool Schema**) — Inspect (including Cross and Permission), Risk Explicit, and draft code-contract checks, plus optional Relevance and validation-test-design passes — built on the SanityOps Inspect and Risk Explicit specs v1.1, Relevance v1.2 and Risk Implicit v1.1.
 
 ## Option 1: Claude Code (recommended)
 
@@ -38,6 +38,7 @@ Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` f
 - An extraction intermediate (`{input_basename}.ir.md`) handed to the inspector.
 - One `report.md`: metadata (tool version, inspection date, run ID), notice and limitations, summary by domain and severity, findings with location and original text, pending items, other findings, recommendations, and an attribution footer.
 - After `report.md`, you are offered the optional Relevance pass; on confirmation you get `impact-report.md`. It never runs by default.
+- After `impact-report.md`, a separate confirmation controls the optional test-design pass, which produces `validation-tests.md` but never executes a test.
 - Default file name is `report.md`; archived runs use `sanityops-report-<object>-<YYYYMMDD>[-n].md`.
 
 ## Boundaries

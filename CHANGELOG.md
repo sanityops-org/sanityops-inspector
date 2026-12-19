@@ -1,6 +1,20 @@
 # Changelog
 
-All notable changes to SanityOps Inspector are documented here. Releases follow the product version, which is shared by the plugin, the package and the three bundled skills.
+All notable changes to SanityOps Inspector are documented here. The plugin, package, wrapper and inspect-only component follow the product version; the other bundled components carry their own versions.
+
+## 5.3.1 — 2026-12-20
+
+### Added
+
+- **Cross-account reconciliation gate.** `ledger-gate.md` makes invocation edges explicit, separates load control from per-item applicability, defines minimal ledger counting units, and restricts missing/undeclared conclusions to `absent_after_full_object_read` evidence.
+- **Recurring stability guards and mandatory coverage.** `stability-ledger.md` fixes the explicit-evidence standard, composed-prompt object scope, missing-declaration acceptance guards, finding anchoring/counting, and literal severity lookup. Every loaded rule and applicable object must now appear in the report's `Coverage ledger` as `P/F/O/N/U/X`, with counts reconciled to Findings, Other findings and Pending.
+- **Optional validation-test design.** `sanityops-testgen-only` v1.0.0 consumes a confirmed `impact-report.md` and produces `validation-tests.md` using a bundled template map. It runs only after a separate user confirmation, designs tests only, and never executes them.
+
+### Changed
+
+- **Contradiction discovery strengthened.** The Prompt, Skill and Cross semantic-discovery packages now cross-check bodies, examples, flow-chart branches, state-table rows, tool-call examples and other declarative surfaces for contradictory claims as actively as missing declarations.
+- **Wrapper flow extended.** The wrapper loads the two inspection gate documents and offers the optional test-design step only after the optional Relevance step has been confirmed and completed.
+- **Version metadata updated.** The plugin, package, wrapper and inspect-only component are 5.3.1; extract-only remains 5.2.0, relevance-only remains 1.0.2, and testgen-only is 1.0.0. Framework rule IDs, rule definitions and checklist severity are unchanged.
 
 ## 5.2.0 — 2026-12-13
 

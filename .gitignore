@@ -7,5 +7,6 @@ _archive/
 
 # Inspection run artifacts (test runs, reports, IRs, timing logs — never published)
 runs/
+.eval-tmp/
 *.ir.md
 sanityops-report-*.md

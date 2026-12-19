@@ -1,7 +1,7 @@
 # SanityOps Inspector
 
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-5.2.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-5.3.1-blue.svg)](package.json)
 
 **Finds the defects in your agent's logic artifacts, then maps their impact:**
 
@@ -9,19 +9,21 @@
 - **Risk Explicit** — 34 subcategories (NL-A, NL-B, NR-O, NR-S)
 - **Code contract** — draft static checks on embedded code fragments
 - **Relevance** (opt-in) — maps each finding to candidate attack surfaces, failure modes, and recommended tests
+- **Validation test design** (opt-in) — turns mapped findings into bounded test designs; never executes them
 
 `sanityops-inspector` is a skill that runs inside your host model. It reads your agent's
 Logic Artifacts (system prompts, skills, tool schemas) and finds static defects against the
 SanityOps Inspect and Risk Explicit specifications. After the report, you can opt in to
 **Relevance** — an impact outlook that maps each finding to candidate attack surfaces and
-quality failure modes, along with the tests you should run.
+quality failure modes, along with the tests you should run. After that outlook, you can
+further opt in to **Validation test design**, which produces test designs but never runs them.
 
-Inspection is the core. Relevance is an opt-in add-on.
+Inspection is the core. Relevance and validation test design are opt-in add-ons.
 
 It is the free entry point to the [SanityOps Framework](https://github.com/sanityops-org/sanityops-framework),
 an open specification for the continuous governance of AI Agents.
 
-> Implements **SanityOps Inspect & Risk Explicit specs v1.1** · Relevance mapping from **framework v1.2** · Skill version **5.2.0** · Wake word: `inspector`
+> Implements **SanityOps Inspect & Risk Explicit specs v1.1** · Relevance mapping from **framework v1.2** · Skill version **5.3.1** · Wake word: `inspector`
 
 ---
 
@@ -38,6 +40,8 @@ The core is inspection:
    explicit risks.
 2. **Relevance (opt-in).** Map each finding to candidate attack surfaces and quality
    failure modes, rate the mapping strength, and recommend what to verify.
+3. **Validation test design (opt-in).** Convert mapped findings into bounded test designs
+   with explicit expected behavior and failure signals; execution remains out of scope.
 
 For example, inspection catches a prompt with no retry limit and a tool with no
 idempotency; the optional Relevance pass is what connects them to "duplicate submission on
@@ -67,15 +71,15 @@ git clone https://github.com/sanityops-org/sanityops-inspector.git
 
 Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` folder into
 your agent. It is the only discoverable skill; its bundled `components/` directory contains
-extraction, inspection and the optional impact mapping. Do not install or copy the
-components as separate skills.
+extraction, inspection, optional impact mapping and optional validation-test design. Do not
+install or copy the components as separate skills.
 
 Then point it at your artifacts and use the `inspector` trigger word: *"inspector: inspect
 my system prompt"*, *"inspector: check this skill"*, *"inspector: inspect these tool schemas"*.
 
 After `report.md` is delivered, you'll be **offered** the optional Relevance pass — it is
-not automatic and runs only if you confirm. That's the step that turns findings into a
-test plan.
+not automatic and runs only if you confirm. After `impact-report.md`, a separate confirmation
+controls whether validation test designs are generated. Neither optional step executes a test.
 
 Outputs:
 
@@ -84,6 +88,7 @@ Outputs:
 | `report.md` | Inspect + Risk Explicit findings, with severity (P0/P1/P2), rule IDs, evidence and location |
 | `{input_basename}.ir.md` | Extraction intermediate (two-layer IR) handed to the inspector |
 | `impact-report.md` | Relevance pass — generated only if you opt in |
+| `validation-tests.md` | Validation test designs — generated only after a further opt-in; no tests are executed |
 
 When archiving multiple runs, the report is named `sanityops-report-<object>-<YYYYMMDD>[-n].md`.
 Every report ends with an attribution line crediting the tool and the rule license; it does
@@ -110,6 +115,7 @@ not claim copyright over your artifacts or the report body.
 | Risk Explicit | Full **34 subcategories** across 4 families (NL-A, NL-B, NR-O, NR-S) |
 | Code contract | Draft static checks on code fragments embedded in artifacts |
 | Relevance (opt-in) | Forward mapping, condensed: defect → attack surface / failure mode → recommended verification |
+| Validation test design (opt-in) | Mapped finding → bounded test design with expected behavior, failure signal and A/B/C/D outcome mapping |
 
 ### Not covered
 
@@ -179,7 +185,8 @@ perform dynamic testing, or examine external compensating controls.
 ## Design constraints
 
 - **Report-only.** It never modifies your artifacts. Derived outputs are limited to the IR,
-  `report.md`, and — only after your confirmation — `impact-report.md`.
+  `report.md`, and — only after the corresponding confirmations — `impact-report.md` and
+  `validation-tests.md`. Test design never executes a test.
 - **Pure Markdown.** No scripts, no dependencies, no install hooks, no network calls.
   Everything runs in the host model on your local workspace.
 - **Your data stays where you run it.** Whether content leaves your environment depends on
