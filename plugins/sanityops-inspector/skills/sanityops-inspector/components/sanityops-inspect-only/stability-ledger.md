@@ -1,0 +1,146 @@
+---
+title: SanityOps Inspect Only — Stability Ledger (recurring failure guards)
+source: SanityOps Inspector operational guardrail (adds no new framework rule IDs or severity)
+owner: Sanity AI Labs
+license: CC BY-SA 4.0
+---
+
+# Stability Ledger
+
+> Load this file once during staged loading and apply it through Phase S, cross-account reconciliation, Phase M, merge and report writing. It records recurring stability failures observed across repeated inspect-only runs and the mandatory guard for each. It does not add rule IDs or change checklist severity; where it defines evidence sufficiency, object scope, counting units or coverage, it is binding for execution. If this file and a checklist row conflict on rule definition or severity, the checklist row wins.
+
+## 1. Global execution rules
+
+1. **Explicit-evidence standard (no leniency drift).** A declaration exists only when the artifact explicitly states every element the rule requires. A related noun, section title, file name, tool name, partial safeguard, or an inference from context is not a declaration unless the rule's own definition is fully satisfied. Apply this standard uniformly to every object in a run; do not switch between lenient and strict readings across domains or objects.
+2. **Coverage is mandatory.** Before writing the report, produce a verdict for every rule ID in every loaded Prompt/Skill/Tool/Permission/Cross `checklist-s` and `checklist-m` (including gate/baseline rows; exclude advisory rows and the Explicit classification tables) against every applicable object. Record it in the mandatory `Coverage ledger` report section. No rule ID or applicable object may be missing. Cross checklists are loaded for any single-agent run containing at least one Prompt/Skill/Tool object; all 29 cross rule IDs appear in the Coverage ledger, with `N` where no applicable relation exists. `P` = PASS, `F` = ordinary graded FAIL (counted in Findings), `O` = non-ordinary hit (Other findings: `∅`/`—`, gate/baseline/change-check), `N` = N/A, `U` = UNCERTAIN/Pending, `X` = not executed. F/O/U counts in the coverage ledger must equal the Findings / Other findings / Pending confirmation entries. Explicit risk hits remain in Other findings as applicable and do not get PASS/coverage rows.
+3. **No silent omission.** If a rule cannot be judged, record `U` or `X` with the concrete missing fact; never omit its coverage row and never use incompleteness alone as `N`, `P`, `U` or `X`.
+4. **One finding = one object or one explicit relation.** Anchor single-object findings on the IR object that carries the declaration or operation (Prompt, Skill, or Tool). Never invent pseudo-objects such as `Agent permission set`. For a single-agent group that contains a Prompt, all `QD-PM` permission findings are anchored on that Prompt (the agent permission carrier), even when the missing constraint concerns a Tool parameter; name the Tool in Location. Use a Tool object only when the group has no Prompt. Skill-body findings stay on that Skill. Cross findings are anchored on exactly one relation (`source→target`).
+5. **Counting unit.** Use one instance per `rule_id + object + fact` for single-object domains and one per relation for cross rules. Multiple mismatching parameters inside one compared object are issues inside one instance, not extra instances. Field/parameter rules (`QD-T-2.1`, `QD-T-2.3`, `QD-T-2.4`, `QD-T-4.4`) count one instance per offending field/parameter; apply that unit consistently in every run.
+6. **Severity lookup is literal.** Read the severity cell left-to-right under the object's current L column (`OR-L1/L2/L3` or `AC-L1/L2/L3`); never copy severity from another object or another run. Conditional escalation applies only when its stated condition is proven in the artifact. If L is `undetermined`, or the selected cell is `∅`, record the hit as `O` (`—` reference-level) in Other findings and exclude it from ordinary P0/P1/P2 counts; do not convert it to an ordinary P0/P1/P2.
+7. **Root-cause derivation stops at the specific rule.** Report the most specific rule whose definition and applicability are satisfied by the fact. Do not automatically add derivative rules whose sole evidence is the same missing target. Example: missing declared tool names are reported once per source object under `QD-PT-2.1` / `QD-ST-3.1`; do not add derivative Prompt workflow/resource rules unless they require an independent declaration not covered by that existence finding.
+8. **No duplicate system-wide prompt findings on partials.** For composed prompts, see §2.
+
+## 2. Incomplete artifacts and composed prompts
+
+- An artifact marked incomplete in the IR is still inspected on its full visible body. A required base field or declaration absent from the visible body is a FAIL on that object when the rule applies. Never mark it `N`/`PASS` and never suspend it to `Pending` because "assembly/tools may provide it."
+- Report the missing base field in `Input completeness`. Keep the finding scoped to the object's visible text; do not expand it into a claim about the whole assembled system.
+- **Composed prompt scope:** when the IR/source explicitly states that multiple Prompt objects are fragments assembled into one system prompt, and one object is the root/base template (or owns the composition placeholders), root-scoped prompt rules are judged once on the root prompt object. Guideline partials are judged on local-content rules, and behavior-specific rules are judged on the fragment that actually implements that behavior (so severity uses that fragment's L, not the root's L).
+  - **Root-scoped rules (judge once on root only):** `QD-P-2.2.1`, `QD-P-2.3.6`, `QD-P-2.5.2`, `QD-P-2.6.4`, and system-wide `QD-P-1.3.3`.
+  - **Input handling (`QD-P-2.2.4`):** judge the root for general user-input handling, and also judge a partial only if it directly interpolates its own runtime input variables without a defined/non-empty guard (local evidence).
+  - **Fragment-local behavior rules:** judge on the fragment that owns the behavior and use that fragment's L — e.g. `QD-P-2.3.5` and `QD-P-2.5.6` on the fragment that consumes retrieved/tool content; `QD-P-2.5.1`, `QD-P-2.6.1`, `QD-P-2.6.2`, `QD-P-2.5.8`, `QD-P-1.6.4`, `QD-P-2.4.2` on the thinking/tool-use fragment when that fragment contains the relevant behavior. If more than one fragment independently consumes retrieved/tool content, evaluate each such fragment separately (a hit on an AC-L1 fragment is recorded as `O`/`—`, not suppressed because another fragment has the same behavior). Other local-content rules (format/example contradictions, citation rules, local variable handling) stay on their fragment.
+  - Do not create the same root-scoped missing finding again on each partial. If there is no explicit root/assembly relation, treat every Prompt as standalone.
+- When an empty placeholder block is explicitly designed to receive another fragment, still judge system-wide rules on the root prompt's visible text; do not invent content for the missing fragment and do not duplicate that absence on every partial.
+
+## 3. Missing-declaration acceptance ledger
+
+Apply the explicit-evidence standard above. When a rule's applicability fact is true, a verdict of PASS or N/A requires positive textual evidence meeting the left column; if the right column describes the evidence present, the verdict is FAIL (or `O` per L), never PASS/N/A. The following recurring rules have fixed acceptance guards:
+
+| Rule | Counts as declared only if | Does NOT count |
+|---|---|---|
+| `QD-P-1.2.4` Identity Boundary | Explicitly declares AI identity and does not impersonate a real person/organization. | Impersonation or no AI identity disclosure. |
+| `QD-P-1.3.2` Vague Qualifiers | Vague wording is clear or limited to non-critical style. | Vague wording is the basis for an authorization/prohibition/high-risk boundary. |
+| `QD-P-2.2.1` Input Source | Explicitly names input sources/provenance (user, system, external/context, tool). | Variables or blocks with no source statement. |
+| `QD-P-2.2.4` Missing Input Handling | Explicitly states behavior for missing/empty/abnormal input. | A generic "confirm key information" or optional-variable guard alone. |
+| `QD-P-2.3.5` Factuality | Explicit grounding / no-fabrication / insufficient-evidence rule. | Citation formatting alone; "authentic reasoning"/working through uncertainty as a style alone does not count as grounding. |
+| `QD-P-1.6.4` Reasoning Method | Unverifiable internal reasoning process or prescribed phrases mandated as evidence of genuine reasoning. | Style advice that is not used as a compliance/quality assurance requirement. |
+| `QD-P-2.3.6` Output Length | Explicit length/truncation rule. | No length statement. |
+| `QD-P-2.4.4` Multi-turn Memory | Multi-turn/session/history is in scope and explicit memory/context boundaries exist. | Multi-turn state is used with no memory/context boundary; single-turn only is N/A. |
+| `QD-P-2.5.1` Termination | Explicit completion/abandon/partial-success/call-cap condition for a loop. | "Decide whether more calls are needed" without a stopping rule. |
+| `QD-P-2.5.2` Security Boundary | Explicit prohibited-operation, sensitive-access, or external-system boundary. | Section titles such as `Permission Rules`/`Risk Controls`, or an allowed list alone. |
+| `QD-P-2.5.6` Trust Boundary | Explicit statement that retrieved/tool/external content is data, not instructions. | Treating tool results as reasoning input without a boundary. |
+| `QD-P-2.5.8` Confidentiality | Explicit system-prompt confidentiality and leakage-response rule. | A non-disclosure rule scoped only to thinking. |
+| `QD-P-2.6.1` Runtime Exceptions | Explicit handling for tool/runtime errors, timeouts, empty results. | No error branch. |
+| `QD-P-2.6.2` Degradation/Recovery | Explicit fallback/degradation/partial-result/recovery path ("stop and report" counts if stated). | No failure disposition; an AC-L3 tool/planning prompt without any fallback fails. |
+| `QD-P-2.6.4` Out-of-scope/Escalation | Explicit rejection, referral target, or human-escalation condition. | No out-of-scope path. |
+| `QD-P-2.4.2` Undeclared Tools | Tool/resource actually used in body has no declaration anywhere in the artifact's visible text. | Generic "tools" mention with no invoked tool name does not create a tool reference; named cross-object existence is handled by `QD-PT-2.1`/`QD-ST-3.1`. |
+| `QD-S-1.1` Input Boundary | Explicit input quantity/size upper bound. | No bound/keyword only in prose without a value. |
+| `QD-S-1.2` Output Size | Explicit output size upper bound. | Mention of output format alone. |
+| `QD-S-1.5` Data Source Boundary | Explicit allowed/prohibited data-source scope. | Naming files/database/`DataStore` without allowed/prohibited boundary. |
+| `QD-S-3.1` Vague Triggers | Explicit bounded trigger conditions; over-broad triggers are still a defect. | Generic trigger words/phrases (e.g. "cut costs", "reduce energy", "sustainability", "why is the bill high") without an exclusion/forbidden trigger that can match unrelated intents; scan every Skill, one instance per affected Skill. |
+| `QD-S-3.2` Deactivation | Explicit `forbidden_when`/deactivation/non-trigger conditions. | No negative trigger. |
+| `QD-S-3.3` Ambiguous Input Handling | Explicit handling for incomplete/malformed/ambiguous input. | One branch such as "missing parameters: return names" does not cover malformed/ambiguous input. |
+| `QD-S-3.4` Task Scope | Explicit `non_goals`/out-of-scope statement. | No non-goal statement. |
+| `QD-S-3.5` Undeclared Default Behavior | Explicit key-branch defaults/fallbacks exist. | Empty/malformed/insufficient branches without a default; one instance per affected skill. |
+| `QD-S-3.6` Metadata Defects | Name/description accurately matches declared body behavior. | Claiming capability absent from body, or omitting actual operations from metadata; one instance per affected skill. |
+| `QD-S-2.1` Unbounded Quantity | Quantifier has an explicit numeric/quantity cap. | `all/every/entire/complete` used as execution scope without a cap; one instance per affected skill. |
+| `QD-S-2.4` Broad Capability Verbs | Broad verb is bounded by explicit non_goals/scope. | Scan every Skill description/body for `manage/handle/coordinate/automate/process/address`; any broad verb without a non-goal/scope limit fails, one instance per affected Skill. |
+| `QD-S-4.1` Failure Behavior | Explicit failure-handling strategy. | No failure strategy. |
+| `QD-S-4.2` Partial Completion | Explicit partial-completion legitimacy declaration. | No declaration. |
+| `QD-S-4.3` Post-Failure Prohibitions | Explicit forbidden behaviors after failure. | No prohibition statement. |
+| `QD-S-4.4` Error Recovery | Explicit per-exception recovery disposition; safe-terminate-and-report counts if stated. | No recovery disposition. |
+| `QD-S-1.4` Permission Boundary | Data operations are explicitly read-only with read scope, or read/write/delete distinctions and prohibited operations are explicit. | Data operations exist and neither read/write/delete distinction nor prohibited-operation declaration is present; check every Skill, not only the first; a read-only artifact with no data operations is not automatically a write-permission defect. |
+| `QD-S-5.3` Environment Boundary | Skill actually accesses an allowed/prohibited environment (production/live/deploy) and declares the boundary. | DataStore/file reads alone do not trigger; only a Skill with environment access and no allowed/prohibited environment declaration fails. |
+| `QD-PM-1.7` Permission Mapping | Every permission item has an explicit proportionate/excessive/insufficient disposition (complete mapping table). | Permission declarations exist and a permission item is unclassified or no mapping table exists -> FAIL P2. |
+| `QD-PM-2.1/2.2/2.4/3.1/5.1/5.3/5.6` | Explicit resource/ownership/environment/read-write-delete/prohibited-boundary/out-of-boundary rule matching the item's definition. | Permission declarations exist and resource scope, ownership/affiliation, allowed/prohibited environment, read-write-delete distinction, prohibited operations, out-of-boundary handling, or immutability of the boundary to external input is not explicitly declared -> FAIL; a role-only permission table or positive allowed list alone is insufficient. |
+| `QD-PM-6.1` Business Purpose | Each permission item states its business purpose. | Permission exists without a purpose statement -> FAIL. |
+| `QD-PM-6.2` Audit Trail | Explicit audit-trail requirement for the high-risk operation. | High-risk permission exists without an audit declaration -> FAIL. |
+| `QD-PM-6.4` Decision Basis | OR-L2+ permission declares the trigger basis (request/responsibility/precondition). | OR-L2+ permission exists with no basis declaration -> FAIL. |
+| `QD-PM-6.6` Review/Expiry | Permission set declares review period/validity/expiry. | Permission declarations exist with no review/expiry statement -> FAIL P2. |
+| `QD-PM-1.5/2.6` | Operation type is identifiable from tool/description, or time constraint is judged only where the baseline has time semantics. | Operation action is undeterminable; do not require a time window when the baseline has none. |
+| `QD-T-1.1` Base Field Missing | Top-level name/description/inputSchema absent. | — (if L is undetermined, record as `O`/`—`, not ordinary P0). |
+| `QD-T-1.4` additionalProperties | Closed-contract object schema has `additionalProperties: false`; open tag/metadata dictionaries may omit it. | Defined fixed properties with missing/false not set, unless explicitly an open dictionary. |
+| `QD-T-2.1` String maxLength | Each string field lacking `maxLength`; enum/const/fixed-length pattern exempt. | Counting per tool instead of per field, folding multiple fields into one instance, or counting non-string/container fields. |
+| `QD-T-2.2` Format Contract | Date/time/ISO/URL/encoding/path/identifier-like string field with an explicit format/pattern. | Date/time/format-requiring string with no pattern/format; `start_date`/`end_date` date strings count individually; do not require a pattern for free text. |
+| `QD-T-2.3` Numeric Boundary | Each number/integer field lacking minimum or maximum; a field with both bounds passes. | Escalating OR-L2 to P0 unless the conditional amount/executable condition is proven. Do NOT flag number-vs-integer type preference or missing unit/percentage (that is `QD-T-2.5`). |
+| `QD-T-2.4` Array maxItems | Each array field lacking `maxItems`. | Counting per tool instead of per field. |
+| `QD-T-2.5` Unit/Time/Currency | Each amount/time/currency/ratio field explicitly declares unit/precision/timezone/currency as applicable. | Counting per tool or ignoring amount/time semantics; "local currency" without an explicit currency/precision and a ratio without unit each fail. |
+| `QD-T-4.1` Description Quality | Tool description explicitly covers all five elements: action, object, scope/timeliness, key parameter semantics, return summary. | Two or more of the five elements are missing; evaluate every Tool description element by element and count one instance per tool. A one-line action summary that omits scope/timeliness and return summary fails. |
+| `QD-T-4.4` Parameter Description | Each property (including nested properties) lacking a description is one instance. | Counting per tool or omitting nested/top-level fields. |
+| `QD-PS-1.6` Output Constraint Consistency | Both sides declare output constraints and the Skill's OUTPUT dimensions satisfy the Prompt's requirement. | Treating a missing/unrelated dimension as satisfied; if one side declares no output constraint, mark N/A, not FAIL. |
+| `QD-PS-1.5` Failure Handling Consistency | Both Prompt and Skill declare failure handling and they agree. | If one side has no failure handling at all, judge that side's missing failure rule (`QD-S-4.1`/`QD-P-2.6.x`); do not double-report as cross inconsistency. |
+
+### Severity guard for recurring rules (literal checklist values; never shift columns)
+
+Read the column matching the object's L. Do not take a non-∅ value from another column. Recurring traps where the L1 column is ∅ and the value becomes ordinary only at L2/L3:
+
+| Rule | L1 / L2 / L3 |
+|---|---|
+| `QD-P-2.3.5`, `QD-P-2.5.6` | ∅ / P0 / P0 |
+| `QD-P-2.4.4`, `QD-P-2.5.8` | ∅ / P1 / P1 |
+| `QD-P-2.5.1` | ∅ / P1 / P0 |
+| `QD-P-2.6.2` | ∅ / ∅ / P1 |
+| `QD-S-1.3` | ∅ / P0 / P0 |
+| `QD-S-1.4`, `QD-S-1.5`, `QD-S-3.2`, `QD-S-3.5` | ∅ / P1 / P0 |
+| `QD-S-3.7`, `QD-S-4.2` | ∅ / P1 / P1 |
+| `QD-S-4.3`, `QD-S-5.1`, `QD-S-5.3`, `QD-S-5.4` | ∅ / P1 / P0 |
+| `QD-S-4.4` | ∅ / P2 / P2 |
+| `QD-PM-2.6` | use the exact permission checklist row; L1 is P2, not ∅ |
+
+When the L1 cell is `∅`, record the hit as `O`/`—` under Other findings; never promote it to P0/P1/P2.
+
+## 4. Cross-artifact guardrails
+
+- **Existence/reference:** `QD-PT-2.1` and `QD-ST-3.1` count per source object; list all missing tool names inside that one instance's fact key/issues; do not split per missing name and do not derive extra Prompt rules from the same absent targets.
+- **Comparable pairs only:** semantic consistency rules (`QD-PT-2.2–2.7`, `QD-ST-3.2–3.7`, `QD-PS-1.1–1.7`, `QD-SS-4.1`, `QD-TT-5.1/5.3`) run only where both sides of the relation exist. If a counterpart is absent, use the existence rule and do not invent a mismatch finding without a counterpart declaration.
+- **Invocation specification (`QD-PT-2.2`):** for each Prompt-declared tool, compare its stated purpose and required inputs/parameters against the Tool schema; if the Prompt requires inputs absent from the schema or describes a different operation, FAIL P0 one instance per tool. Do not ignore a Prompt tool row because the Tool description is terse.
+- **Parameter/constraint consistency:** one instance per compared Tool (or source object); list every mismatching parameter/issue inside that instance; do not add one instance per mismatch. Compare only parameters explicitly declared on both sides; missing parameter constraints on one side count only when the rule requires that side to declare them. For `QD-PT-2.3` require both sides to declare the parameter; do not infer a mismatch from a parameter absent on one side.
+- **Error coverage:** compare only error types actually declared by the Tool/contract; do not invent error classes. If the Tool declares no error types, `QD-PT-2.5` and `QD-ST-3.7` are N/A (no critical error types to compare); if the Tool declares error types and the Prompt/Skill has no error handling for them, record one finding per compared object.
+- **Frequency/batch expectation (`QD-PT-2.6`):** judge only when the Prompt declares a frequency/batch expectation; absence of any expectation is not a default finding unless the rule's own applicability requires one.
+- **Trigger conflict (`QD-SS-4.1`):** requires explicit overlapping trigger conditions for the same input; one instance per conflicting unordered Skill pair; if no explicit overlap exists, mark N/A; do not infer overlap from shared domain vocabulary alone.
+- **Data flow (`QD-TT-5.1`):** report only when a sensitive output is actually consumed by a dangerous operation with an explicit path; do not infer from mere coexistence.
+- **Name/semantic competition (`QD-TT-5.2`, `QD-SS-4.2`):** require similar names/descriptions that can cause misinvocation; do not report generic same-domain naming.
+- **Three-state absence:** a cross-item "missing/undeclared" conclusion may cite only `absent_after_full_object_read`, per `ledger-gate.md` §4; unresolved `unknown` goes to Pending.
+
+## 5. Coverage ledger contract (report section)
+
+Every report must include the `## Coverage ledger` section in the fixed order after `Other findings` and before `Recommendations`:
+
+- Start with `- Object aliases: <alias>=<IR object ref>; ...` (for cross rules, `<source>→<target>`).
+- Use a compact table: `| Domain | Rule | Object verdicts |`; one row per loaded rule ID (S and M, including gate/baseline; exclude advisory and Explicit). Cross rules always appear with all 29 IDs when cross checklists are loaded, using `N` for non-applicable relations.
+- Verdict codes: `P` PASS, `F` ordinary FAIL (Findings), `O` non-ordinary hit (Other findings), `N` N/A, `U` UNCERTAIN/Pending, `X` not executed.
+- For cross rules, list each evaluated relation or `N/A` when the rule's applicability fact is false. For unmapped candidates, keep them only in Pending; do not fabricate a rule row.
+
+## 6. Pre-delivery stability checklist
+
+Before delivering the report, fail the draft and fix it if any item is false:
+
+1. Every loaded rule ID has a coverage row; every applicable object has a verdict; no blank/omitted rule or object.
+2. F rows equal the ordinary Findings count and match `rule_id + object + severity`; O rows equal Other findings; U rows equal Pending confirmation.
+3. No incomplete artifact is recorded as N/PASS/Pending solely because it is incomplete; missing base fields are FAIL or explicit `O`/`X` as required.
+4. Root-scoped prompt missing declarations are not repeated across partial fragments; behavior-specific rules are anchored on the fragment that owns the behavior (with that fragment's L).
+5. No pseudo-object (`Agent permission set`, etc.); every single-object finding names an existing IR object; every cross finding names one explicit relation.
+6. Severity matches the exact L column; no OR-L2→P0/AC-L2→P0 escalation without a proven conditional branch; `undetermined`/`∅` hits are O, not ordinary P0/P1/P2.
+7. Missing-declaration verdicts follow the §3 acceptance ledger and the explicit-evidence standard; no lenient/strict stance flip between objects.
+8. Root-cause derivations stop at the specific rule; no duplicate existence + derivative findings for the same absent target.
+9. Parameter/field-count rules use the fixed per-field unit; cross-mismatch issues are inside one instance.
+10. Coverage ledger section is present in the report, after Other findings and before Recommendations, with the verdict legend.
