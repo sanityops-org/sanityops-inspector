@@ -7,7 +7,7 @@
 
 - **Inspect** — prompts, skills, tool schemas, cross-artifact consistency, permissions (43 checks)
 - **Risk Explicit** — 34 subcategories (NL-A, NL-B, NR-O, NR-S)
-- **Code contract** — draft static checks on embedded code fragments
+- **Code contract** — text-verifiable checks on embedded code fragments; parser/database-dependent checks are explicitly marked not executed
 - **Relevance** (opt-in) — maps each finding to candidate attack surfaces, failure modes, and recommended tests
 - **Validation test design** (opt-in) — turns mapped findings into bounded test designs; never executes them
 
@@ -113,7 +113,7 @@ not claim copyright over your artifacts or the report body.
 | Inspect · Cross | Prompt→Skill, Prompt→Tool, Skill↔Tool, Skill↔Skill, Tool↔Tool, call cycles |
 | Inspect · Permission | Full **43 checks** across 6 groups (alignment, scope, granularity, propagation, boundary, auditability) |
 | Risk Explicit | Full **34 subcategories** across 4 families (NL-A, NL-B, NR-O, NR-S) |
-| Code contract | Draft static checks on code fragments embedded in artifacts |
+| Code contract | Static, text-readable checks on embedded code; parser / type-inference / API-database checks are not executed by the Pure-Markdown implementation |
 | Relevance (opt-in) | Forward mapping, condensed: defect → attack surface / failure mode → recommended verification |
 | Validation test design (opt-in) | Mapped finding → bounded test design with expected behavior, failure signal and A/B/C/D outcome mapping |
 
