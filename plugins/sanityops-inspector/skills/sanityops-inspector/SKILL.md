@@ -49,7 +49,8 @@ First print the startup banner defined in `components/sanityops-inspect-only/COM
 
 ### 3.1 Failure & partial completion
 
-- If `sanityops-extract-only` cannot run, or the emitted IR is empty / malformed, halt and report the failure to the user — do not proceed to inspection, do not re-extract by other means, and do not fabricate an IR.
+- If `sanityops-extract-only` cannot run, or the emitted IR is malformed, halt and report the failure to the user — do not proceed to inspection, do not re-extract by other means, and do not fabricate an IR. An empty object layer is valid when the input contains no artifacts and the reference layer is retained as specified by the extraction component.
+- If the extraction component's Context Viability Gate determines that the full artifact set and required inspection assets cannot be processed in the current context, ask the user to narrow the scope and stop. Do not silently truncate, auto-split, or claim complete coverage.
 - If the input exceeds the run limit (50 artifacts, each ≤ 100 KB), the extract layer refuses and asks the user to split the input into batches; relay that refusal and stop — never auto-split, never truncate.
 - If `sanityops-inspect-only` cannot run (e.g. its `packages/` or `checklists/` are unavailable), report that stage "Not Executed — rule assets unavailable" and stop.
 - If `sanityops-relevance-only` cannot run after confirmation (e.g. its `references/relevance-map.md` is unavailable), report that step "Not Executed — mapping asset unavailable" and keep the already-delivered `report.md`; this does not invalidate the inspection.
@@ -62,7 +63,7 @@ From the user, capture before starting:
 
 - **Path / target** — one file, a directory, a glob, or several files.
 - **Agent membership** — whether the artifacts belong to a single agent (`single agent`) or are an unrelated collection (`collection mode`). This decides whether cross-artifact / Permission / NL-B checks run.
-- **Run limits** — at most 50 artifacts per run, each ≤ 100 KB.
+- **Run limits** — at most 50 artifacts per run, each ≤ 100 KB; these are per-run input caps, not a guarantee that the resulting IR and all rule assets fit every host context.
 
 Tier (L) and version are optional; the extraction and inspection components determine or record them when absent.
 
