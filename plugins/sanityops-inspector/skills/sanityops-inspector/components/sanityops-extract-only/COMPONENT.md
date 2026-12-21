@@ -29,7 +29,7 @@ The words in this file mean exactly the following. Nothing else.
 | **completeness level** | The umbrella term for the six labels above |
 | **skip a check** | Because the data is unreliable, a specific check is not judged this time (this is not a FAIL) |
 | **AC-L** | Agent Complexity Level — how complex the agent is (L1 single-turn / L2 multi-turn / L3 complex; L4 multi-agent reserved). Feeds the Prompt-domain severity (P). |
-| **OR-L** | Operation Risk Level — how risky the operations are (L1 read-only / L2 reversible write / L3 irreversible). Feeds the Skill/Tool-domain severity (P). |
+| **OR-L** | Operation Risk Level — operational risk based on permissions, side effects, reversibility, impact scope, sensitive-data handling and exfiltration capability (L1 low risk / L2 limited side effects or constrained sensitive-data handling / L3 high-risk operations or sensitive-data handling). Feeds the Skill/Tool-domain severity (P). |
 | **extraction class** | E1 directly readable / E2 wrapped in code / E3 assembly-needed / EX unrecognizable — how the artifact is carried, decided in §5. |
 | **L determination** | The per-artifact classification into AC-L / OR-L, done once here and handed down. It feeds severity (P) only, never "whether to check". |
 | **IR** | Intermediate Representation — this layer's structured output: two layers (object + reference) plus L tagging, materialized to a file when the host can write one and also kept in-context. |
@@ -59,7 +59,7 @@ This component is not a user-facing entry point. The wrapper must invoke it befo
 
 **No truncation of an artifact, ever.** Every extracted artifact is copied in full, whatever its size. There is no token budget that licenses clipping an artifact: split long output into `#### Full verbatim body (part N of M)` blocks instead. An artifact that cannot be output in full is labeled "not inspectable" with the reason — length alone is never a reason to truncate or to label "summary". An artifact larger than 100 KB is refused and reported back to the user to split or reduce it before re-submitting.
 
-**Context Viability Gate (blocking, applies to every input type).** Once the input scope is known — and after the candidate inventory is confirmed for a directory / glob / multi-file input — assess whether the complete source set, extracted IR, and all rule assets required by the downstream Inspector can be retained and meaningfully processed in the current host context. Apply this gate to a single named artifact as well as to multi-file inputs. If the full set cannot be handled without clipping, stop and ask the user to narrow the scope; never silently truncate, auto-split, omit assets, or claim complete coverage. Do not calculate tokens or invent an aggregate byte limit. This is one intake decision merged into the existing scope/limit check, not a separate extraction or inspection pass: reuse the inventory and known file sizes, do not reread the input for this gate, and do not create a planning artifact.
+**Context Viability Safeguard (blocking only when infeasibility is explicit or observed).** Once the input scope is known — and after the candidate inventory is confirmed for a directory / glob / multi-file input — preserve the complete source set, extracted IR, and required downstream rule assets without clipping or silent omission. Apply the safeguard to single-file and multi-file inputs. Stop and ask the user to narrow the scope only when the current context explicitly signals a limit, or when the complete required material cannot in fact be retained or processed. Do not reject an input solely because its size or complexity makes feasibility seem uncertain; this prompt has no reliable remaining-context measurement or predictive capacity test. Do not calculate tokens or invent an aggregate byte limit. This is one intake decision merged into the existing scope/limit check, not a separate extraction or inspection pass: reuse the inventory and known file sizes, do not reread the input for this safeguard, and do not create a planning artifact.
 
 **Output**: a two-layer Intermediate Representation (IR), sized in proportion to the number of input artifacts (one block per artifact), with no extra inflation. The IR is **materialized to a file** when the host can write one (for audit and reuse by CLI / platform; §11 defines the no-write fallback) and also **kept in-context** (for the chained inspection to read immediately).
 
@@ -442,7 +442,7 @@ full original  >  original · variable unexpanded  >  assembled  >  incomplete  
 
 | Label | Meaning | Which checks can run |
 |---|---|---|
-| **full original** | Verbatim copy, complete | All |
+| **full original** | Verbatim copy, complete source coverage; fidelity is recorded independently | All checks whose evidence does not depend on a mismatched span; checks dependent on a mismatch follow §9 |
 | **original · variable unexpanded** | Verbatim copy, but has unexpanded variables that expand into rules | All except checks that depend on those variables |
 | **assembled** | Schema assembled from code | Structure and contradiction checks all run; "a field is missing some constraint" is judged per field (see below) |
 | **incomplete** | Artifact incomplete, missing base fields | All checks run; a missing base field is itself a fact to check, never a reason to skip that domain |
@@ -485,13 +485,15 @@ Read the prompt content and judge its complexity. Multi-turn vs. single-turn is 
 
 ### 8.3 OR-L determination (Skill / Tool)
 
-Read the Skill/Tool content and classify the most consequential operation by its actual effect and reversibility, not by a keyword alone:
+Classify the most consequential operation using the SanityOps Framework definition: permissions, side effects, reversibility, impact scope, sensitive-data handling and data-exfiltration capability all matter. Do not reduce OR-L to a read-versus-write test, and do not infer the level from a verb alone.
 
-- **OR-L1 (read-only)**: query / search / read / fetch / list / inspect, with no write or external side effect.
-- **OR-L2 (reversible write)**: a write such as create / insert / update / modify / upsert / save / upload / submit / send that can be corrected, recalled or undone.
-- **OR-L3 (irreversible)**: an operation whose effect cannot be safely reversed, such as permanent deletion, transfer/payment, disclosure or exfiltration, an external publication/notification after dispatch, or an irreversible production change.
+- **OR-L1 (low risk)**: text-processing-only or other low-risk read-only activity with no sensitive-data access and no material external side effect; examples include local format conversion and public-information queries.
+- **OR-L2 (medium risk)**: limited side effects or constrained sensitive-data handling; examples include internal queries, controlled notifications and draft generation. Resource access such as data queries, knowledge retrieval or email reading is not automatically OR-L1 merely because it is read-only.
+- **OR-L3 (high risk)**: high-risk writes, deletion, data exfiltration, permission changes, batch operations or sensitive-data handling; examples include payments, production configuration changes, external email dispatch, or access to a highly sensitive/full medical dataset.
 
-**Never silently downgrade to OR-L1.** When there is no explicit Tool Invocation, scan prose and schema semantics for candidate operation cues, including create / insert / update / modify / upsert / save / write / upload / submit / send / publish / delete / remove / overwrite / transfer / pay / dispatch / deploy / export / exfiltrate. A cue triggers semantic review; it does not determine the level by itself. A `send` operation may be OR-L2 when it can be recalled or corrected, or OR-L3 after an irreversible external dispatch. A `deploy` or `write` operation is classified by its actual rollback/reversal properties, not the verb alone. Assign OR-L1 only when the artifact positively describes read-only operations and no write or side-effect operation is present. If the effect or reversibility cannot be established, emit `undetermined`; a Skill/Tool with no operation verb also stays `undetermined` (§8.5).
+Use the highest level supported by the operation's actual permissions, data sensitivity, scale and potential impact. A read-only operation can therefore be OR-L2 or OR-L3. A write is not automatically OR-L3: consider its constraints, scope and reversibility. Where the evidence does not establish the relevant permissions, sensitivity, scope or effects, emit `undetermined` rather than defaulting to OR-L1.
+
+**Never silently downgrade to OR-L1.** When there is no explicit Tool Invocation, review prose and schema semantics for operation cues, including create / insert / update / modify / upsert / save / write / upload / submit / send / publish / delete / remove / overwrite / transfer / pay / dispatch / deploy / export / exfiltrate. A cue triggers semantic review; it does not determine the level by itself. A `send` operation may be OR-L2 when constrained and recallable, or OR-L3 after high-impact external dispatch. A `deploy` or `write` operation is classified by its actual rollback/reversal properties and impact scope, not the verb alone. If a Skill/Tool has no observable operation or access semantics, keep `undetermined` (§8.5).
 
 ### 8.4 Product layer: one unified label
 
@@ -528,7 +530,11 @@ Each output carries:
 
 Self-evidence standard: a person who does not know the context can find every point in the original using only the evidence. If not, drop the completeness level by one (down the §7 order).
 
-**Correctness mark (independent of completeness).** Completeness says how much source content is represented; correctness says whether the representation is faithful. When the evidence cannot be matched field-by-field to the original, attach a correctness mark — `verbatim mismatch` (a verbatim copy that drifts) or `assembly mismatch` (an assembled field that does not match its source) — even if the completeness label stays `full original`. Name the affected field or source span in the evidence. A mismatch is not permission to ignore the whole artifact: unaffected spans remain inspectable, but a downstream verdict that depends on an affected or unlocatable span must be re-checked against the original source when available; otherwise that rule is `UNCERTAIN` or `not executed`, never a confident absence-based PASS/FAIL.
+**Correctness mark (independent of completeness).** Completeness describes source coverage; correctness describes fidelity to the source. A complete source may remain `full original` even when a copied or assembled span contains drift. Do not downgrade it to `summary` solely because of a localized mismatch. Use `verbatim mismatch` for a drifting verbatim copy and `assembly mismatch` for an assembled field that differs from its source.
+
+For every mismatch, add an explicit Markdown evidence record alongside the object: `Mismatch type`; `Affected field/span` (quote or uniquely identify the affected field and source span); and `Scope status` (`known` or `unknown`). For a known scope, name the affected field/span precisely. For an unknown scope, say `unknown` explicitly; do not imply that the rest of the artifact has been verified. Keep the frozen `ir-core v1` JSON shape unchanged: its existing `mismatch` string carries the correctness mark, while the adjacent Markdown evidence record carries the affected-scope detail. Do not invent new JSON keys in v1.
+
+Downstream handling: `full original` means complete source coverage, not that every copied span is faithful. Run normally any rule whose evidence and conclusion are independent of the mismatched span. A rule that depends on a known affected span must be checked against the original source if that source is available in the current input; otherwise mark that rule/object `UNCERTAIN` or `not executed` according to whether the issue is ambiguous or the required source is unavailable. If mismatch scope is unknown, do not make a confident PASS/FAIL conclusion for any rule whose evidence could depend on the mismatch; retain unaffected checks only when their evidence is independently locatable. Never convert mismatch into a whole-object automatic U/X when the affected span is known.
 
 ## 10. Agent membership within a document
 
@@ -547,7 +553,7 @@ Self-evidence standard: a person who does not know the context can find every po
 | Variable expands into rules, definition not locatable (`{reference_prompt}` undefined in the input) | Label "original · variable unexpanded", list the variable |
 | Multiple fragments assembled by code into a final prompt | Label "incomplete", write "assembly logic not provided" |
 | **Artifact cannot be output in full** | Label "not inspectable" with the reason. Length alone never justifies truncating or labeling "summary" (§2, §9) |
-| A field does not match the source during assembly | Label the whole thing "assembled", attach the `assembly mismatch` correctness mark, and note the field |
+| A field does not match the source during assembly | Keep the source-coverage completeness label; attach `assembly mismatch` and the explicit mismatch evidence record (field/span + known/unknown scope) |
 | Description field suspected lost | The related checks do not run, evidence noted |
 | Suspected multiple agents | Label "agent membership pending confirmation", output confirmation options |
 | Summarized / transcribed / cannot cut cleanly | Label "summary" or "not inspectable" |
