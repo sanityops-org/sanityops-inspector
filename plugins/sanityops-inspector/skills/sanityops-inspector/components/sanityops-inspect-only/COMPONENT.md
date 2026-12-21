@@ -53,7 +53,7 @@ Exception: the `code` domain uses `packages/code.package.md` with `checklists/co
 ```text
 1. Staged loading: within one context, load as each phase first needs it — Phase S reads the IR plus applicable packages and the ledger-gate instruction set; checklist-s is loaded when mapping candidates; checklist-m is loaded on entering Phase M (each asset is read once, then reused)
 2. Phase S: semantic discovery per package, register invocation edges, then map candidates to checklist-s
-3. Cross-account reconciliation: two-layer guard → reconcile cross items + minimal ledger → three-state gate
+3. Cross-artifact reconciliation: two-layer guard → reconcile cross items + minimal ledger → three-state gate
 4. Phase M: judge item by item per checklist-m and produce all verdicts
 5. In-context merge: align S candidates with M FAIL/UNCERTAIN, deduplicate, assign severity
 6. Write report.md once
@@ -105,7 +105,7 @@ candidates[]:
 
 Keep unmapped items and advisory items as well, explicitly marked. Phase S does not output `S_ExecutionPlan`, `Raw_S_Candidate`, `S_Candidate` or `S_MappedFinding` files.
 
-### 2.3 Cross-account reconciliation
+### 2.3 Cross-artifact reconciliation
 
 In the **same context**, after Phase S has registered invocation edges and before Phase M loads checklist-m, reconcile cross items per `ledger-gate.md`:
 
