@@ -46,12 +46,12 @@ Decide only whether to load the group and set up the check scope. **Never** pre-
 
 | Group | Load condition (load control only) |
 |---|---|
-| QD-PS-* | at least one of prompt / skill present (including "only a reference declared, target missing") |
-| QD-PT-* | prompt present or a tool reference exists (Tool Existence must still run when only the prompt declares the tool) |
-| QD-ST-* | skill present or a tool reference exists (same) |
-| QD-SS-* | ≥2 skill objects or a cross-skill relation |
-| QD-TT-* | ≥2 tool objects or a cross-tool relation |
-| QD-CYC-* | ≥2 objects that can form an edge |
+| QD-PS-* | at least one Prompt and at least one Skill object, or an explicit Prompt→Skill reference (including a declared reference whose target is missing) |
+| QD-PT-* | a Prompt object or an explicit Prompt→Tool reference; Tool Existence must still run when only the Prompt declares the Tool |
+| QD-ST-* | a Skill object or an explicit Skill→Tool reference; Tool Existence must still run when only the Skill declares the Tool |
+| QD-SS-* | ≥2 Skill objects or an explicit cross-Skill trigger / handoff relation |
+| QD-TT-* | ≥2 Tool objects or an explicit cross-Tool data-flow / semantic-competition relation |
+| QD-CYC-* | ≥2 distinct objects can form an invocation edge, or an explicit edge connects distinct objects |
 | Permission 4.x | a delegation edge or responsibility baseline exists |
 | NL-B 6~10 | multiple objects + reference edge |
 
@@ -67,10 +67,10 @@ Record `N/A` only when the item's own `applicability.fact` is not satisfied, and
 
 The ledger is not a full per-item confirmation. It covers only:
 
-1. the 29 cross items that pass the two-layer guard;
-2. the 7 single-object high-drift items: QD-P-1.2.4, QD-P-2.2.4, QD-P-2.5.2, QD-P-2.6.2, QD-P-2.3.6, QD-S-2.1, QD-S-3.4.
+1. cross items whose relationship group is activated by §2 and whose item-level applicability is satisfied;
+2. the 7 single-object high-drift items only when their owning domain is active: QD-P-1.2.4, QD-P-2.2.4, QD-P-2.5.2, QD-P-2.6.2, QD-P-2.3.6, QD-S-2.1, QD-S-3.4.
 
-The 29 cross items are the 4 M items (QD-PT-2.1, QD-ST-3.1, QD-SS-4.2, QD-TT-5.2) plus the 25 S items (QD-PS-1.1–1.7, QD-PT-2.2–2.7, QD-ST-3.2–3.7, QD-CYC-1.1–1.3, QD-SS-4.1, QD-TT-5.1, QD-TT-5.3).
+The 29 Cross IDs are divided into the 4 M items (QD-PT-2.1, QD-ST-3.1, QD-SS-4.2, QD-TT-5.2) and the 25 S items (QD-PS-1.1–1.7, QD-PT-2.2–2.7, QD-ST-3.2–3.7, QD-CYC-1.1–1.3, QD-SS-4.1, QD-TT-5.1, QD-TT-5.3). Load and judge only IDs belonging to activated groups. If one Cross group is inactive, none of its IDs enters this ledger or Coverage; do not fill inactive-group rows with N/A simply because another group is active.
 
 Ledger record:
 
