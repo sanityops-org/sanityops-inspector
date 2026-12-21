@@ -7,7 +7,7 @@ license: CC BY-SA 4.0
 
 # Ledger Gate
 
-> Companion to `sanityops-inspect-only/COMPONENT.md` §2. The host model loads it once in the same context and reuses it: when Phase S registers invocation edges, and when cross-account reconciliation runs. It defines no rules and changes no rule semantics, severity, or report contract. It is a pure-Markdown instruction set — no scripts, no sub-agents, no intermediate candidate files.
+> Companion to `sanityops-inspect-only/COMPONENT.md` §2. The host model loads it once in the same context and reuses it: when Phase S registers invocation edges, and when cross-artifact reconciliation runs. It defines no rules and changes no rule semantics, severity, or report contract. It is a pure-Markdown instruction set — no scripts, no sub-agents, no intermediate candidate files.
 
 This gate lowers cross-artifact variance by replacing free-form discovery of invocation edges with explicit registration, then reconciling only the entries that pass a two-layer guard. It is not a full per-rule confirmation ledger.
 
