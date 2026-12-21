@@ -2,6 +2,25 @@
 
 All notable changes to SanityOps Inspector are documented here. The plugin, package, wrapper and inspect-only component follow the product version; the other bundled components carry their own versions.
 
+## Unreleased
+
+### Fixed
+
+- **Extraction entry contract.** The extraction component is explicitly wrapper-loaded and must run before inspection; its former "do not use when inspection is requested" wording is removed.
+- **Context viability.** The extractor now treats the 50-artifact / 100 KB limits as input caps rather than a guarantee that every maximum-sized set fits the host context. It refuses silent truncation and asks for a narrower scope when the full IR and rule assets cannot be processed.
+- **Extraction fidelity.** Completeness and correctness are kept separate; a suspected transcription/assembly mismatch is recorded at the affected source span rather than silently treated as verified verbatim content.
+- **Operation-risk classification.** OR-L cues now include common create/update/modify/submit/publish operations, while classification remains based on effect and reversibility rather than keyword matching alone.
+- **Pure-Markdown execution boundary.** `program` / `hybrid` are clarified as source method labels, not permission to execute or simulate deterministic pre-screens. Unsupported parsing, decoding, normalization, OCR, database or runtime work is recorded as not executed.
+- **Cross activation and coverage.** Cross groups are loaded only when their own relationship gate is satisfied. Coverage excludes inactive groups, unmapped candidates and Explicit risk classifications; per-field instance keys and rule-mapped U/X states are made explicit.
+- **S/M overlap.** Where the same rule is present in both partitions, S supplies discovery evidence and M owns the single verdict, preventing duplicate assessment/counting.
+- **Downstream handoff.** Relevance now reads object and location separately and preserves the source Problem field; test design consumes the resulting object and defect-fact fields consistently.
+- Public README, Quick Start and extraction design rationale now reflect these boundaries.
+
+### Unchanged
+
+- No framework rule IDs, defect definitions, checklist applicability conditions or P0/P1/P2 severity values are intentionally changed.
+- No scripts, parsers, decoders, dependencies, extra model passes, repeated full reviews or new runtime steps are introduced.
+
 ## 5.3.1 — 2026-12-20
 
 ### Added
