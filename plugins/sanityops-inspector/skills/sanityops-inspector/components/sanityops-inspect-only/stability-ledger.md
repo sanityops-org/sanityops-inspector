@@ -7,7 +7,7 @@ license: CC BY-SA 4.0
 
 # Stability Ledger
 
-> Load this file once during staged loading and apply it through Phase S, cross-account reconciliation, Phase M, merge and report writing. It records recurring stability failures observed across repeated inspect-only runs and the mandatory guard for each. It does not add rule IDs or change checklist severity; where it defines evidence sufficiency, object scope, counting units or coverage, it is binding for execution. If this file and a checklist row conflict on rule definition or severity, the checklist row wins.
+> Load this file once during staged loading and apply it through Phase S, cross-artifact reconciliation, Phase M, merge and report writing. It records recurring stability failures observed across repeated inspect-only runs and the mandatory guard for each. It does not add rule IDs or change checklist severity; where it defines evidence sufficiency, object scope, counting units or coverage, it is binding for execution. If this file and a checklist row conflict on rule definition or severity, the checklist row wins.
 
 ## 1. Global execution rules
 
