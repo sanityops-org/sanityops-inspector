@@ -244,11 +244,11 @@ Defect instances found: <n> (P0 <n0>, P1 <n1>, P2 <n2>).
 ## Coverage ledger
 - Object aliases: <alias>=<IR object ref>; ...
 - Verdicts: P = PASS, F = ordinary FAIL (Findings), O = non-ordinary hit (Other findings), N = N/A, U = UNCERTAIN/Pending, X = not executed.
-- Include one row for every loaded rule ID in checklist-s and checklist-m (including gate/baseline; exclude advisory and Explicit classification rows). Cross rules always include all 29 cross IDs when cross checklists are loaded, listing each evaluated relation or N/A.
+- Include one row for every active rule ID in the loaded checklist-s/m assets (including gate/baseline; exclude advisory and Explicit classification rows). For each active rule, show every applicable object/relation verdict. Preserve multiple field-level instances in the cell with explicit field keys, for example `toolA.inputSchema.amount=F; toolA.inputSchema.date=F`. Include Cross rows only for activated relationship groups; do not create rows for inactive groups.
 
-| Domain | Rule | Object verdicts |
+| Domain | Rule | Object / relation verdicts |
 |---|---|---|
-| <QD-P / QD-S / QD-PM / QD-T / QD-PT / QD-ST / QD-PS / QD-SS / QD-TT / ...> | <rule_id> | <object alias>=<P/F/O/N/U/X>; ... |
+| <QD-P / QD-S / QD-PM / QD-T / QD-PT / QD-ST / QD-PS / QD-SS / QD-TT / ...> | <rule_id> | <object alias or source→target>=<P/F/O/N/U/X>; field-level instances include a field key |
 
 ## Recommendations
 - <short actionable recommendation for the final problems>
