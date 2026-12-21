@@ -110,7 +110,7 @@ Keep unmapped items and advisory items as well, explicitly marked. Phase S does 
 In the **same context**, after Phase S has registered invocation edges and before Phase M loads checklist-m, reconcile cross items per `ledger-gate.md`:
 
 1. **Two-layer guard** (`ledger-gate.md` §2): the first layer only decides what to load and never pre-judges a whole group as N/A; the second layer obeys each item's own `applicability.fact`. For existence rules a missing target is the defect to report, not a skip condition.
-2. **Reconcile and record** (`ledger-gate.md` §3): produce the minimal cross ledger for the 29 cross items and the 7 single-object high-drift items, using the instance-unit and dedup keys defined there.
+2. **Reconcile and record** (`ledger-gate.md` §3): produce the minimal ledger only for Cross items belonging to activated relationship groups and the 7 single-object high-drift items whose owning domains are active, using the instance-unit and dedup keys defined there.
 3. **Three-state gate** (`ledger-gate.md` §4): a "missing/undeclared" conclusion may cite only `absent_after_full_object_read`; unresolved `unknown` goes to Pending, never "undeclared".
 
 The cross ledger is relationship registration and count governance, not a substitute for Phase M's per-item verdicts. It stays in context for the merge; no sub-agent, no script, no intermediate file.
