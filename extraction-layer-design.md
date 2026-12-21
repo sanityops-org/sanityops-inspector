@@ -46,7 +46,7 @@ So this layer is deliberately narrow: **find the artifact, pull it out, state ho
 | 15 | A document is assumed to hold one agent by default; when multiple agents are detected, neither auto-split nor auto-return — label it "agent membership pending confirmation" and hand it to the user (confirm one agent and continue / declare collection mode to inspect artifacts one by one) | When multiple agents share a document, cross-artifact checks cross wires; auto-splitting easily splits wrongly, while auto-returning is too harsh for users doing batch single-artifact inspection. Let the user declare intent; the wrapper-loaded extraction component does not decide on their behalf |
 | 16 | If it cannot be recognized, mark it not inspectable rather than force a verdict | A forced verdict produces phantom defects, which is worse than not inspecting |
 | 17 | Segmentation must report the artifact count | One file often contains several artifacts (e.g. several tools in one file, or several prompt fragments in one file). A missed cut is a missed inspection |
-| 18 | A context-viability gate complements per-file limits | A fixed artifact count and per-file byte cap do not guarantee that the full extracted IR and applicable rule assets fit every host model context. The component therefore refuses silent truncation and asks the user to narrow the scope when the complete set cannot be processed reliably; it does not calculate tokens or impose an unsupported aggregate-size threshold |
+| 18 | A context-viability safeguard complements per-file limits | A fixed artifact count and per-file byte cap do not guarantee that the complete IR and required rule assets can be retained. The safeguard prevents silent truncation when infeasibility is explicit or observed; it is not a predictive capacity test and does not reject an input solely on subjective size/complexity concerns. It does not calculate tokens or impose an unsupported aggregate-size threshold |
 
 ---
 
@@ -54,7 +54,7 @@ So this layer is deliberately narrow: **find the artifact, pull it out, state ho
 
 | Limitation | Impact |
 |---|---|
-| Pure prompt, no deterministic parsing | Long texts copied verbatim can still drift; when an excerpt cannot be matched to the original, it can only be downgraded to summary |
+| Pure prompt, no deterministic parsing | Long texts copied verbatim can still drift. Completeness records source coverage; correctness records fidelity. A complete artifact with a localized mismatch remains full original, with the affected field/span and known/unknown scope recorded separately; only mismatch-dependent checks are constrained. |
 | Assembled artifacts depend on evidence quality | For fields the evidence does not cover, the related checks can only be skipped |
 | Prompts with unexpanded variables | Checks that depend on those variables are permanently missing |
 | Not inspectable | Not checked at all; only the reason is recorded |
@@ -73,4 +73,5 @@ So this layer is deliberately narrow: **find the artifact, pull it out, state ho
 | 0.5.1 | Multi-agent handling changed from "return for confirmation" to "await user confirmation" (same agent, continue / declare collection mode to inspect artifacts one by one); collection mode became a user-declarable run mode of the inspect skill (Mode 3) |
 | 0.5.2 | Removed internal re-run validation data (the former §3 in full, plus specific counts and test-case IDs throughout), keeping only universal design rationale |
 | 0.5.3 | Translated the document to English; no change to any decision or wording in substance |
-| 0.5.4 | Updated the rationale for the wrapper-loaded internal component, aligned the extraction flow with the seven documented stages, and recorded the context-viability gate; no extraction rule semantics changed |
+| 0.5.4 | Updated the rationale for the wrapper-loaded internal component, aligned the extraction flow with the seven documented stages, and recorded the context-viability safeguard |
+| 0.5.5 | Aligned OR-L classification with Framework risk factors; separated source coverage from fidelity and defined downstream mismatch handling; narrowed the context safeguard to explicit or observed infeasibility |
