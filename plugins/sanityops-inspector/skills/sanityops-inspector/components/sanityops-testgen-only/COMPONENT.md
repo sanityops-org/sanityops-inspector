@@ -64,14 +64,14 @@ Do not read the inspected artifacts, the IR, or the source `report.md` — test 
 Parse the mapped findings from the impact report:
 
 - **Strong findings** → one parsing unit per `### Impact Card: <QD-ID> | <name> | <severity> (<scope>)` heading;
-- **Medium / Conditional findings** → one parsing unit per `## Other findings` table row;
+- **Medium / Conditional findings** → one parsing unit per `## Other findings` table row; every source row must carry the object in parentheses.
 - skip `## Unmapped findings`, `## Notice & limitations`, and `## Recommendations`.
 
 For each unit extract:
 
 - `rule_id`, `severity`, `name` — Strong: from the heading; Medium/Conditional: from the row's `Finding` column;
-- `object` — from the card's `(<scope>)` suffix or the row's `(object)` suffix; when the upstream row omits the `(object)` suffix (relevance v1.0.2 appends it only when several findings share one rule_id), record `object` as `not provided` and do not fabricate one;
-- `defect_fact` — Strong: from `Static Discovery → Location` / `Evidence` (the concrete defect statement lives in the quoted evidence and its location; the Impact Card carries no separate `Problem` line, and its `Recommendation` is a generic remediation seed, not the defect fact); Medium/Conditional: from the short defect name in the `Finding` column (the row carries no separate Location/Evidence);
+- `object` — Strong: from the card's `(<scope>)` suffix; Medium/Conditional: from the row's mandatory `(object)` suffix. If either is missing or ambiguous, record `object` as `not provided` and do not fabricate one;
+- `defect_fact` — Strong: from `Static Discovery → Problem` (the one-sentence concrete defect statement copied from the Inspector report); retain `Location` and `Evidence` as supporting context, not as a substitute for the defect fact. Medium/Conditional: from the short defect name in the `Finding` column (the row carries no separate Location/Evidence);
 - `AS[]`, `impact[]`, `strength` — Strong: from `Potential Security Associations`; Medium/Conditional: from the row's inline-attribution cell (headed `Inline attribution (AS · impact · strength · FM)` in the relevance v1.0.2 report), ignoring the inline `FM-xx` token;
 - `recommended_validation` — Strong: from `Recommended Validation → Directions` (verbatim); Medium/Conditional: from the row's `Recommended Validation` cell (verbatim).
 
