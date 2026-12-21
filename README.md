@@ -195,7 +195,10 @@ perform dynamic testing, or examine external compensating controls.
   Schema (JSON Schema, function-calling definitions, or code-defined — e.g. Zod, Pydantic,
   Go builders, `@tool`/`@mcp.tool` decorators). One agent at a time.
 - **Input size:** up to **50 artifacts per run, each ≤ 100 KB**. Larger inputs are refused
-  with a request to split them into batches — never auto-split, never truncated.
+  with a request to split them into batches — never auto-split, never truncated. These are
+  per-file and count caps, not a guarantee that every maximum-sized set fits every host
+  context; the extractor asks you to narrow the scope when the complete IR and rule assets
+  cannot be retained and inspected without truncation.
 - **Completeness decides depth.** A verbatim original runs every applicable rule; a summary
   is checked for contradictions only; an incomplete artifact still runs all checks — its
   missing base field is itself a fact to check, never a reason to skip a domain.
