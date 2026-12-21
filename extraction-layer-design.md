@@ -1,6 +1,6 @@
 ---
 title: Pre-Inspection Extraction Layer — Design Rationale
-version: 0.5.3
+version: 0.5.4
 status: Explanatory document; the rules live in the inspector's internal extraction component
 execution_mode: pure-prompt (no scripts, zero dependencies)
 ---
@@ -29,8 +29,8 @@ So this layer is deliberately narrow: **find the artifact, pull it out, state ho
 
 | # | Decision | Basis |
 |---|---|---|
-| 1 | Ship as a standalone skill, pure prompt, no scripts | The host environment does not make it convenient to introduce programmatic capability inside an inspection skill; reliability is instead carried by "verbatim copy + self-evidence against the original" |
-| 2 | Fixed five-step flow: segment → classify → extract → set completeness level → attach evidence | Every step produces something independently checkable; when something goes wrong, it can be located to a step |
+| 1 | Ship as an internal wrapper-loaded component, pure prompt, no scripts | The host environment does not make it convenient to introduce programmatic capability inside an inspection skill; reliability is instead carried by "verbatim copy + self-evidence against the original". The single discoverable Inspector wrapper always invokes extraction before inspection. |
+| 2 | Fixed seven-step flow: segment → classify type → classify extraction class → extract → set completeness level → determine L → attach evidence | Every step produces something independently checkable; when something goes wrong, it can be located to a step |
 | 3 | Everything in a document falls into four classes: artifact / carrier / scaffolding / referenced file | Without this separation, carriers get treated as artifacts. In real cases, prompts are very often wrapped inside functions and strings |
 | 4 | Only three classification tiers, plus one "unrecognizable" bucket | Tier 1 is directly readable, tier 2 is wrapped in code, tier 3 requires assembly. Judged by "is this text carried by code", not by enumerating syntax |
 | 5 | **Classification does not enumerate syntax** | The first version listed only `f"""` and backtick templates; re-running showed that docstrings (dspy.Signature) and plain quoted strings were both missed entirely |
@@ -43,9 +43,10 @@ So this layer is deliberately narrow: **find the artifact, pull it out, state ho
 | 12 | **For an assembled artifact, decide checkability field by field; do not reject the whole object** | An earlier version skipped all absence-type checks on assembled artifacts, which was too conservative. If the evidence excerpt covers a field's complete definition, that is enough to conclude "the original really does not declare it" — evidence quality decides the conclusion, not the label |
 | 13 | Treat `.refine()` as a genuine defect candidate | `.refine()` normally does not make it into the JSON Schema generated at runtime. When a description promises a constraint that the schema does not express, that is a real QD-T-4.5 problem and must not be erased as "cannot be assembled" |
 | 14 | Evidence is an excerpt, not a line number or checksum | Without scripts, model-reported line numbers are unreliable; an excerpt can be checked by a human and matched directly against the original |
-| 15 | A document is assumed to hold one agent by default; when multiple agents are detected, neither auto-split nor auto-return — label it "agent attribution to be confirmed" and hand it to the user (same agent, continue / declare collection mode to inspect artifacts one by one) | When multiple agents share a document, cross-artifact checks cross wires; auto-splitting easily splits wrongly, while auto-returning is too harsh for users doing batch single-artifact inspection. Let the user declare intent; the pre-skill does not decide on their behalf |
+| 15 | A document is assumed to hold one agent by default; when multiple agents are detected, neither auto-split nor auto-return — label it "agent membership pending confirmation" and hand it to the user (confirm one agent and continue / declare collection mode to inspect artifacts one by one) | When multiple agents share a document, cross-artifact checks cross wires; auto-splitting easily splits wrongly, while auto-returning is too harsh for users doing batch single-artifact inspection. Let the user declare intent; the wrapper-loaded extraction component does not decide on their behalf |
 | 16 | If it cannot be recognized, mark it not inspectable rather than force a verdict | A forced verdict produces phantom defects, which is worse than not inspecting |
 | 17 | Segmentation must report the artifact count | One file often contains several artifacts (e.g. several tools in one file, or several prompt fragments in one file). A missed cut is a missed inspection |
+| 18 | A context-viability gate complements per-file limits | A fixed artifact count and per-file byte cap do not guarantee that the full extracted IR and applicable rule assets fit every host model context. The component therefore refuses silent truncation and asks the user to narrow the scope when the complete set cannot be processed reliably; it does not calculate tokens or impose an unsupported aggregate-size threshold |
 
 ---
 
@@ -72,3 +73,4 @@ So this layer is deliberately narrow: **find the artifact, pull it out, state ho
 | 0.5.1 | Multi-agent handling changed from "return for confirmation" to "await user confirmation" (same agent, continue / declare collection mode to inspect artifacts one by one); collection mode became a user-declarable run mode of the inspect skill (Mode 3) |
 | 0.5.2 | Removed internal re-run validation data (the former §3 in full, plus specific counts and test-case IDs throughout), keeping only universal design rationale |
 | 0.5.3 | Translated the document to English; no change to any decision or wording in substance |
+| 0.5.4 | Updated the rationale for the wrapper-loaded internal component, aligned the extraction flow with the seven documented stages, and recorded the context-viability gate; no extraction rule semantics changed |
