@@ -20,7 +20,7 @@ Environment scope: this skill runs on the local workspace only; it performs no p
 
 Do not use when: the input still needs extraction, or the request asks to rewrite or fix the artifacts, or asks for runtime or dynamic testing.
 
-> v5 relative to v4: the three-context "parallel S/M sub-agents + main-thread merge" design was removed and replaced by a single-context, sequential "Phase S → Phase M → merge → report" design. v5.3.0 adds a cross-account reconciliation step between Phase S and Phase M (explicit invocation-edge registration + two-layer guard + minimal ledger, per `ledger-gate.md`). v5.3.1 adds the mandatory `stability-ledger.md` recurring-failure guards and the mandatory report `Coverage ledger`; rule assets, rule semantics and severity are unchanged.
+> v5 relative to v4: the three-context "parallel S/M sub-agents + main-thread merge" design was removed and replaced by a single-context, sequential "Phase S → Phase M → merge → report" design. v5.3.0 adds a cross-artifact reconciliation step between Phase S and Phase M (explicit invocation-edge registration + two-layer guard + minimal ledger, per `ledger-gate.md`). v5.3.1 adds the mandatory `stability-ledger.md` recurring-failure guards and the mandatory report `Coverage ledger`; rule assets, rule semantics and severity are unchanged.
 
 ## 0. Startup banner (verbatim, print once)
 
@@ -41,7 +41,7 @@ The banner carries the product name and version. Do not render it as a heading, 
 | `packages/{domain}.package.md` | Open-ended semantic discovery guidance for Phase S; not a PASS/FAIL ledger |
 | `checklists/{domain}-checklist.s.md` | Rule mapping, defect names and severity source after Phase S candidates are formed |
 | `checklists/{domain}-checklist.m.md` | Per-item verdicts, defect names and severity source for Phase M |
-| `ledger-gate.md` | Explicit invocation edges, two-layer guard, minimal cross ledger and three-state gate (cross-account reconciliation) |
+| `ledger-gate.md` | Explicit invocation edges, two-layer guard, minimal cross ledger and three-state gate (cross-artifact reconciliation) |
 | `stability-ledger.md` | Recurring-failure guards: explicit-evidence standard, incomplete/composed-prompt scope, missing-declaration thresholds, counting units, severity lookup, root-cause boundary, cross guardrails, coverage contract |
 
 Exception: the `code` domain uses `packages/code.package.md` with `checklists/code-contract-checklist.s.md` and `checklists/code-contract-checklist.m.md`.
@@ -75,7 +75,7 @@ Then, in the **current context**, read and keep hot:
 - the `stability-ledger.md` instruction set;
 - what Phase S needs: applicable packages and the ledger-gate instruction set.
 
-Read `stability-ledger.md` once during staged loading and apply it through every phase; it is binding for evidence sufficiency, object scope, counting units, severity lookup and coverage. ledger-gate is first loaded when Phase S registers invocation edges; checklist-s is first loaded when Phase S maps candidates; checklist-m is first loaded when entering Phase M; each asset is read once and then reused. Do not load checklist-m before open-ended S discovery and cross-account reconciliation, so rules do not frame discovery in advance.
+Read `stability-ledger.md` once during staged loading and apply it through every phase; it is binding for evidence sufficiency, object scope, counting units, severity lookup and coverage. ledger-gate is first loaded when Phase S registers invocation edges; checklist-s is first loaded when Phase S maps candidates; checklist-m is first loaded when entering Phase M; each asset is read once and then reused. Do not load checklist-m before open-ended S discovery and cross-artifact reconciliation, so rules do not frame discovery in advance.
 
 Do not create a planning file for task assembly, and do not run an inspection pass before loading.
 
@@ -274,7 +274,7 @@ Before delivery, validate each item in the "Findings" section and delete it imme
 
 Then validate the report structure and verbatim constants:
 
-6. the Coverage ledger is present after Other findings and before Recommendations, includes object aliases and the verdict legend, and contains one row for every rule ID in loaded Prompt/Skill/Tool/Permission/Cross checklist-s and checklist-m (including gate/baseline; excluding advisory and Explicit classification rows; all 29 cross IDs when cross is loaded) with a verdict for every applicable object; no row/object is missing, and `F`/`O`/`U` counts match Findings / Other findings / Pending confirmation;
+6. the Coverage ledger is present after Other findings and before Recommendations, includes object aliases and the verdict legend, and contains every active rule/object or rule/relation pair from the loaded checklists (including gate/baseline; excluding advisory and Explicit classification rows); multiple field-level instances are preserved where required, inactive groups and unmapped candidates are not assigned fabricated rows, and F/O/U/X reconciliation follows `stability-ledger.md` §5;
 7. the "Notice & limitations" eight-item constant is complete, correctly ordered, unchanged, and placed before "ID prefixes";
 8. the <n>/<n0>/<n1>/<n2> in the summary match the actual number of findings and the per-domain table; the "Rule groups" count <k> equals the number of distinct `rule_id`s;
 9. sections are in the fixed order (notice → ID prefixes → summary → findings → pending confirmation → other findings → coverage ledger → recommendations), empty optional sections are omitted, no heading outside the template appears, and the attribution footer is present verbatim as the final line;
