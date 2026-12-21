@@ -7,7 +7,7 @@
 
 - **Inspect** — prompts, skills, tool schemas, cross-artifact consistency, permissions (43 checks)
 - **Risk Explicit** — 34 subcategories (NL-A, NL-B, NR-O, NR-S)
-- **Code contract** — draft static checks on embedded code fragments
+- **Code contract** — text-verifiable checks on embedded code fragments; parser/database-dependent checks are explicitly marked not executed
 - **Relevance** (opt-in) — maps each finding to candidate attack surfaces, failure modes, and recommended tests
 - **Validation test design** (opt-in) — turns mapped findings into bounded test designs; never executes them
 
@@ -113,7 +113,7 @@ not claim copyright over your artifacts or the report body.
 | Inspect · Cross | Prompt→Skill, Prompt→Tool, Skill↔Tool, Skill↔Skill, Tool↔Tool, call cycles |
 | Inspect · Permission | Full **43 checks** across 6 groups (alignment, scope, granularity, propagation, boundary, auditability) |
 | Risk Explicit | Full **34 subcategories** across 4 families (NL-A, NL-B, NR-O, NR-S) |
-| Code contract | Draft static checks on code fragments embedded in artifacts |
+| Code contract | Static, text-readable checks on embedded code; parser / type-inference / API-database checks are not executed by the Pure-Markdown implementation |
 | Relevance (opt-in) | Forward mapping, condensed: defect → attack surface / failure mode → recommended verification |
 | Validation test design (opt-in) | Mapped finding → bounded test design with expected behavior, failure signal and A/B/C/D outcome mapping |
 
@@ -195,7 +195,10 @@ perform dynamic testing, or examine external compensating controls.
   Schema (JSON Schema, function-calling definitions, or code-defined — e.g. Zod, Pydantic,
   Go builders, `@tool`/`@mcp.tool` decorators). One agent at a time.
 - **Input size:** up to **50 artifacts per run, each ≤ 100 KB**. Larger inputs are refused
-  with a request to split them into batches — never auto-split, never truncated.
+  with a request to split them into batches — never auto-split, never truncated. These are
+  per-file and count caps, not a guarantee that every maximum-sized set fits every host
+  context; the extractor asks you to narrow the scope when the complete IR and rule assets
+  cannot be retained and inspected without truncation.
 - **Completeness decides depth.** A verbatim original runs every applicable rule; a summary
   is checked for contradictions only; an incomplete artifact still runs all checks — its
   missing base field is itself a fact to check, never a reason to skip a domain.

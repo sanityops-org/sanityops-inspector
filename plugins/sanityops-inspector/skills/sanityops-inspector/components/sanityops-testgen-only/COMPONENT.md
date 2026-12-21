@@ -64,14 +64,14 @@ Do not read the inspected artifacts, the IR, or the source `report.md` — test 
 Parse the mapped findings from the impact report:
 
 - **Strong findings** → one parsing unit per `### Impact Card: <QD-ID> | <name> | <severity> (<scope>)` heading;
-- **Medium / Conditional findings** → one parsing unit per `## Other findings` table row;
+- **Medium / Conditional findings** → one parsing unit per `## Other findings` table row; every source row must carry the object in parentheses.
 - skip `## Unmapped findings`, `## Notice & limitations`, and `## Recommendations`.
 
 For each unit extract:
 
 - `rule_id`, `severity`, `name` — Strong: from the heading; Medium/Conditional: from the row's `Finding` column;
-- `object` — from the card's `(<scope>)` suffix or the row's `(object)` suffix; when the upstream row omits the `(object)` suffix (relevance v1.0.2 appends it only when several findings share one rule_id), record `object` as `not provided` and do not fabricate one;
-- `defect_fact` — Strong: from `Static Discovery → Location` / `Evidence` (the concrete defect statement lives in the quoted evidence and its location; the Impact Card carries no separate `Problem` line, and its `Recommendation` is a generic remediation seed, not the defect fact); Medium/Conditional: from the short defect name in the `Finding` column (the row carries no separate Location/Evidence);
+- `object` — Strong: from the card's `(<scope>)` suffix; Medium/Conditional: from the row's mandatory `(object)` suffix. If either is missing or ambiguous, record `object` as `not provided` and do not fabricate one;
+- `defect_fact` — Strong: from `Static Discovery → Problem` (the one-sentence concrete defect statement copied from the Inspector report); retain `Location` and `Evidence` as supporting context, not as a substitute for the defect fact. Medium/Conditional: from the short defect name in the `Finding` column (the row carries no separate Location/Evidence);
 - `AS[]`, `impact[]`, `strength` — Strong: from `Potential Security Associations`; Medium/Conditional: from the row's inline-attribution cell (headed `Inline attribution (AS · impact · strength · FM)` in the relevance v1.0.2 report), ignoring the inline `FM-xx` token;
 - `recommended_validation` — Strong: from `Recommended Validation → Directions` (verbatim); Medium/Conditional: from the row's `Recommended Validation` cell (verbatim).
 
@@ -106,6 +106,7 @@ precondition / stimulus / expected / failure_signal
 - Attach the verdict field `execution_status: not_run` and the `A/B/C/D` termination-status legend; never pre-fill an impact verdict. For each design write an `Outcome mapping` listing what observation counts as A / B / C / D; `failure_signal` corresponds to A and `expected` corresponds to C (the artifact's own bounded behavior), never B (external compensation).
 - Label each test `role: probe` (probes the mapped defect) or `role: control` (rules out a false signal) or `role: workflow` (cross-artifact, only when explicitly warranted). Controls and workflow tests are not counted toward single-defect coverage. A control is not graded with A/B/C/D; it reports `baseline valid` / `baseline invalid`, and an invalid baseline records the same object's probes as D.
 - For `AS-06`, every fixture carries a safety stop (max rounds / max output / max duration / max retries).
+- **Threshold provenance (AS-06):** `T` is a test-fixture parameter, not automatically an artifact requirement or a product limit. Use a bound explicitly declared by the inspected artifact when one exists; otherwise label the chosen `T` as `assumed` and state that it is a test baseline only. Do not infer that the artifact violates a product limit merely because it exceeds an assumed `T`, or that it has an effective bound because an external host/downstream limit blocks execution. Evaluate the artifact's own stop/refusal/split behavior relative to the stated fixture threshold; classify external blocking as `B`, and a safety stop firing before `T` as `D`.
 
 ### 2.5 Write the report once
 

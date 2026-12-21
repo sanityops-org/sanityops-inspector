@@ -7,7 +7,7 @@ license: CC BY-SA 4.0
 
 # Ledger Gate
 
-> Companion to `sanityops-inspect-only/COMPONENT.md` §2. The host model loads it once in the same context and reuses it: when Phase S registers invocation edges, and when cross-account reconciliation runs. It defines no rules and changes no rule semantics, severity, or report contract. It is a pure-Markdown instruction set — no scripts, no sub-agents, no intermediate candidate files.
+> Companion to `sanityops-inspect-only/COMPONENT.md` §2. The host model loads it once in the same context and reuses it: when Phase S registers invocation edges, and when cross-artifact reconciliation runs. It defines no rules and changes no rule semantics, severity, or report contract. It is a pure-Markdown instruction set — no scripts, no sub-agents, no intermediate candidate files.
 
 This gate lowers cross-artifact variance by replacing free-form discovery of invocation edges with explicit registration, then reconciling only the entries that pass a two-layer guard. It is not a full per-rule confirmation ledger.
 
@@ -46,12 +46,12 @@ Decide only whether to load the group and set up the check scope. **Never** pre-
 
 | Group | Load condition (load control only) |
 |---|---|
-| QD-PS-* | at least one of prompt / skill present (including "only a reference declared, target missing") |
-| QD-PT-* | prompt present or a tool reference exists (Tool Existence must still run when only the prompt declares the tool) |
-| QD-ST-* | skill present or a tool reference exists (same) |
-| QD-SS-* | ≥2 skill objects or a cross-skill relation |
-| QD-TT-* | ≥2 tool objects or a cross-tool relation |
-| QD-CYC-* | ≥2 objects that can form an edge |
+| QD-PS-* | at least one Prompt or Skill object exists, or an explicit Prompt→Skill reference is declared (including a declared reference whose target is missing) |
+| QD-PT-* | a Prompt object exists or a Prompt→Tool reference is declared (including a declared reference whose target is missing) |
+| QD-ST-* | a Skill object exists or a Skill→Tool reference is declared (including a declared reference whose target is missing) |
+| QD-SS-* | ≥2 Skill objects or an explicit cross-Skill trigger / handoff relation |
+| QD-TT-* | ≥2 Tool objects or an explicit cross-Tool data-flow / semantic-competition relation |
+| QD-CYC-* | ≥2 distinct objects can form an invocation edge, or an explicit edge connects distinct objects |
 | Permission 4.x | a delegation edge or responsibility baseline exists |
 | NL-B 6~10 | multiple objects + reference edge |
 
@@ -59,18 +59,43 @@ Decide only whether to load the group and set up the check scope. **Never** pre-
 
 After loading, obey each item's own `applicability.fact` from the checklist. Do not substitute the first-layer table, and do not let the first-layer table override the checklist.
 
+### Applicability fact resolution
+
+Resolve these facts from the already-loaded IR inventory and Phase S edge registry. Reuse those facts; do not add a read, scan, inspection pass, script, or model call.
+
+| `applicability.fact` | True exactly when | It does **not** require / imply |
+|---|---|---|
+| `has_prompt_and_skill` | The same in-scope agent/system inventory contains ≥1 Prompt and ≥1 Skill. | An explicit Prompt→Skill invocation edge. |
+| `has_prompt_and_tool` | The same in-scope agent/system inventory contains ≥1 Prompt and ≥1 Tool. | An explicit Prompt→Tool invocation edge. |
+| `has_skill_and_tool` | The same in-scope agent/system inventory contains ≥1 Skill and ≥1 Tool. | An explicit Skill→Tool invocation edge. |
+| `has_multiple_skills` | The same in-scope inventory contains ≥2 distinct Skill objects. | A declared Skill→Skill handoff. |
+| `has_multiple_tools` | The same in-scope inventory contains ≥2 distinct Tool objects. | A declared Tool→Tool data-flow edge. |
+| `has_skill_reference` | The relevant Prompt's full visible body explicitly names at least one Skill reference/target. | That the named Skill exists; a missing target still satisfies the fact. |
+| `has_tool_reference` | The relevant source body explicitly names at least one Tool reference/target (Prompt for QD-PT-2.1; Skill for QD-ST-3.1), including a structured tool list or external-tool invocation. | That the named Tool exists; a missing target still satisfies the fact. |
+| `has_invocation_graph` | The registered invocation-edge set contains at least one explicit edge between distinct in-scope objects. | That a cycle exists; cycle absence after checking the graph is PASS. |
+| `has_multi_agent` | The same in-scope system contains ≥2 distinct Agent roles. | Merely having multiple files, Skills, or Tools. |
+| `has_skill_handoff` | The registered edge set contains at least one explicit Skill→Skill handoff. | Merely having multiple Skills or shared domain vocabulary. |
+
+The first five facts are **structural inventory facts**, not invocation-edge tests. When one is true, assess the rule's relevant object pair(s) even if no explicit invocation edge was registered. Only rules whose own fact is an explicit reference/graph/handoff fact require that edge or reference. Collection mode must never combine unrelated artifacts to make one of these facts true.
+
+A true applicability fact opens the check; it does not assert a defect. A false fact excludes only the affected rule instance, not every rule in the group. Never replace a true pair-level fact with a group-wide N/A because no invocation edge or defect candidate was found.
+
 ### Item-level N/A rule
 
-Record `N/A` only when the item's own `applicability.fact` is not satisfied, and add a one-sentence `basis` naming the missing precondition. Do not record PASS and do not create a PASS ledger entry in that case. Distinguish: an applicable object with no defect → `PASS`; not applicable at all → `N/A`. For existence rules, a missing target means `has_tool_reference` is satisfied and the verdict is FAIL, not N/A.
+Record `N/A` only when either (a) the item's own `applicability.fact` is false for that instance, or (b) the authoritative checklist/stability rule documents a rule-specific comparison precondition and that precondition is absent. Add a one-sentence `basis` naming the exact false fact or missing rule-specific precondition.
+
+Do not use N/A to mean "no mismatch/defect/overlap/flow was found." If the fact is true and the complete applicable comparison finds no defect, record `PASS`. If the applicable evidence is ambiguous, record `UNCERTAIN`; if a required mechanical capability or evidence source is unavailable, record `X` / not executed.
+
+For existence rules, a missing target means `has_tool_reference` is satisfied and the verdict is FAIL, not N/A. Absence of a declared edge is not a reason for N/A under `has_prompt_and_skill`, `has_prompt_and_tool`, or `has_skill_and_tool`.
 
 ## 3. Minimal ledger (mechanism C)
 
 The ledger is not a full per-item confirmation. It covers only:
 
-1. the 29 cross items that pass the two-layer guard;
-2. the 7 single-object high-drift items: QD-P-1.2.4, QD-P-2.2.4, QD-P-2.5.2, QD-P-2.6.2, QD-P-2.3.6, QD-S-2.1, QD-S-3.4.
+1. cross items whose relationship group is activated by §2 and whose item-level applicability is satisfied;
+2. the 7 single-object high-drift items only when their owning domain is active: QD-P-1.2.4, QD-P-2.2.4, QD-P-2.5.2, QD-P-2.6.2, QD-P-2.3.6, QD-S-2.1, QD-S-3.4.
 
-The 29 cross items are the 4 M items (QD-PT-2.1, QD-ST-3.1, QD-SS-4.2, QD-TT-5.2) plus the 25 S items (QD-PS-1.1–1.7, QD-PT-2.2–2.7, QD-ST-3.2–3.7, QD-CYC-1.1–1.3, QD-SS-4.1, QD-TT-5.1, QD-TT-5.3).
+The 29 Cross IDs are divided into the 4 M items (QD-PT-2.1, QD-ST-3.1, QD-SS-4.2, QD-TT-5.2) and the 25 S items (QD-PS-1.1–1.7, QD-PT-2.2–2.7, QD-ST-3.2–3.7, QD-CYC-1.1–1.3, QD-SS-4.1, QD-TT-5.1, QD-TT-5.3). Load and judge only IDs belonging to activated groups. If one Cross group is inactive, none of its IDs enters this ledger or Coverage; do not fill inactive-group rows with N/A simply because another group is active.
 
 Ledger record:
 
