@@ -47,8 +47,8 @@ Decide only whether to load the group and set up the check scope. **Never** pre-
 | Group | Load condition (load control only) |
 |---|---|
 | QD-PS-* | at least one Prompt and at least one Skill object, or an explicit Prompt→Skill reference (including a declared reference whose target is missing) |
-| QD-PT-* | a Prompt object or an explicit Prompt→Tool reference; Tool Existence must still run when only the Prompt declares the Tool |
-| QD-ST-* | a Skill object or an explicit Skill→Tool reference; Tool Existence must still run when only the Skill declares the Tool |
+| QD-PT-* | a Prompt and at least one Tool object, or an explicit Prompt→Tool reference (including a declared reference whose target is missing) |
+| QD-ST-* | a Skill and at least one Tool object, or an explicit Skill→Tool reference (including a declared reference whose target is missing) |
 | QD-SS-* | ≥2 Skill objects or an explicit cross-Skill trigger / handoff relation |
 | QD-TT-* | ≥2 Tool objects or an explicit cross-Tool data-flow / semantic-competition relation |
 | QD-CYC-* | ≥2 distinct objects can form an invocation edge, or an explicit edge connects distinct objects |
