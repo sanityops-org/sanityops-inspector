@@ -46,7 +46,7 @@ Install the complete `plugins/sanityops-inspector/skills/sanityops-inspector/` f
 - Detect-only: it reads and reports; it never modifies your artifacts.
 - Static only: not a runtime security or quality gate.
 - Permission checks cover declared scope, not IAM/IdP configuration or runtime enforcement.
-- Input limits: up to 50 artifacts per run; each artifact ≤ 100 KB. If the input exceeds these limits, the inspector refuses to run and asks you to split it into batches — it never truncates.
+- Input limits: up to 50 artifacts per run; each artifact ≤ 100 KB. If the input exceeds these limits, the inspector refuses to run and asks you to split it into batches — it never truncates. These caps do not guarantee that every maximum-sized batch fits the active model context; when the complete IR and rule assets cannot be processed without truncation, the extractor asks you to narrow the scope.
 - A summary input is checked for contradictions only; an incomplete artifact still runs all checks — its missing base field is itself a fact to check, never a reason to skip a domain.
 
 ## Privacy
