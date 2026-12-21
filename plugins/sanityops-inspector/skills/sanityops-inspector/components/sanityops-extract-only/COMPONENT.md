@@ -38,7 +38,7 @@ The words in this file mean exactly the following. Nothing else.
 
 ## 1. What this is
 
-A pure-prompt, zero-dependency **pre-inspection extraction** skill that runs before `sanityops-inspect-only`. It turns any user-submitted document into "inspectable artifacts + verbatim evidence".
+A pure-prompt, zero-dependency **pre-inspection extraction component**, loaded and executed only by the `sanityops-inspector` wrapper before `sanityops-inspect-only`. It turns a user-submitted document into "inspectable artifacts + verbatim evidence"; it is not a standalone user-facing skill.
 
 It only extracts, only classifies, only labels completeness. **It does not judge defects** — PASS/FAIL is the job of the direct S/M inspection that follows.
 
