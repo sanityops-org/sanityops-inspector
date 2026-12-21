@@ -77,11 +77,11 @@ Then, in the **current context**, read and keep hot:
 
 Before phase execution, normalize the actual IR objects into one compact in-context table:
 
-| Canonical object name | Alias | Type | Completeness | L | Scope |
-|---|---|---|---|---|---|
-| <name from IR> | <stable short alias> | <Prompt / Skill / Tool / other declared type> | <complete / incomplete + missing span> | <determined L or undetermined> | <standalone / root / fragment, with an explicit composition relation where present> |
+| Canonical object name | Alias | Type | Completeness | Correctness / mismatch | L | Scope |
+|---|---|---|---|---|---|---|
+| <name from IR> | <stable short alias> | <Prompt / Skill / Tool / other declared type> | <source-coverage label; for incomplete, state missing base field/span> | <faithful / mismatch type + affected field or source span + known/unknown scope> | <determined L or undetermined> | <standalone / root / fragment, with an explicit composition relation where present> |
 
-Use one row per actual IR object. Record only facts supported by the IR; use `unknown` rather than infer a missing fact. This table fixes object identity and scope only. Do not pre-expand checklist-m or Cross rule assets, and do not change staged-loading or reconciliation order.
+Use one row per actual IR object. Record only facts supported by the IR and its adjacent mismatch evidence; use `unknown` rather than infer a missing fact. Completeness describes source coverage, while correctness describes fidelity: `full original` with a localized mismatch remains complete, not summary. Run checks normally when their evidence is independent of the mismatch. For a rule dependent on a known affected span, re-check against the original source when available; otherwise use `UNCERTAIN` or `X/not executed` according to the reason. If mismatch scope is unknown, do not issue a confident PASS/FAIL for checks that could depend on it. Do not automatically suspend the whole object when the affected span is known. This table fixes object identity, source coverage, fidelity and scope only. Do not pre-expand checklist-m or Cross rule assets, and do not change staged-loading or reconciliation order.
 
 Read `stability-ledger.md` once during staged loading and apply it through every phase; it is binding for evidence sufficiency, object scope, counting units, severity lookup and coverage. ledger-gate is first loaded when Phase S registers invocation edges; checklist-s is first loaded when Phase S maps candidates; checklist-m is first loaded when entering Phase M; each asset is read once and then reused. Do not load checklist-m before open-ended S discovery and cross-artifact reconciliation, so rules do not frame discovery in advance.
 
