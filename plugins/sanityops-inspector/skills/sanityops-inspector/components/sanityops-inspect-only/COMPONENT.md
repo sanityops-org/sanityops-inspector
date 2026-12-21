@@ -100,7 +100,8 @@ invocation_edges[]: source, target, relationship, state, evidence, loc
 cross_ledger[]: rule_id, object_ref, relation_id, fact_key, verdict, evidence_loc
 candidates[]:
   candidate_id, primary_rule_id, related_rule_ids, mapping_status,
-  problem, artifact_ref, evidence_location, evidence, severity, result_category
+  problem, artifact_ref, evidence_location, evidence,
+  severity, result_category (S-only rules; omit when the ID is also active in M)
 ```
 
 Keep unmapped items and advisory items as well, explicitly marked. Phase S does not output `S_ExecutionPlan`, `Raw_S_Candidate`, `S_Candidate` or `S_MappedFinding` files.
