@@ -72,6 +72,7 @@ Resolve these facts from the already-loaded IR inventory and Phase S edge regist
 | `has_multiple_tools` | The same in-scope inventory contains ≥2 distinct Tool objects. | A declared Tool→Tool data-flow edge. |
 | `has_skill_reference` | The relevant Prompt's full visible body explicitly names at least one Skill reference/target. | That the named Skill exists; a missing target still satisfies the fact. |
 | `has_tool_reference` | The relevant source body explicitly names at least one Tool reference/target (Prompt for QD-PT-2.1; Skill for QD-ST-3.1), including a structured tool list or external-tool invocation. | That the named Tool exists; a missing target still satisfies the fact. |
+| `has_tool_invocation` | The object's own full verbatim body explicitly references or invokes at least one Tool as an external tool, per the §1 Tool-reference rule (an explicit tool reference, a structured tool list, or an external-tool invocation; the `Call <tool>` verb is not required). | That a prose operation name merely resembles a Tool name (e.g. `recommend_optimizations` vs `energy_recommend_optimizations`); such internal operations alone are not tool invocation, and another object invoking the Tool does not make this object invoke it. |
 | `has_invocation_graph` | The registered invocation-edge set contains at least one explicit edge between distinct in-scope objects. | That a cycle exists; cycle absence after checking the graph is PASS. |
 | `has_multi_agent` | The same in-scope system contains ≥2 distinct Agent roles. | Merely having multiple files, Skills, or Tools. |
 | `has_skill_handoff` | The registered edge set contains at least one explicit Skill→Skill handoff. | Merely having multiple Skills or shared domain vocabulary. |
@@ -93,7 +94,7 @@ For existence rules, a missing target means `has_tool_reference` is satisfied an
 The ledger is not a full per-item confirmation. It covers only:
 
 1. cross items whose relationship group is activated by §2 and whose item-level applicability is satisfied;
-2. the 7 single-object high-drift items only when their owning domain is active: QD-P-1.2.4, QD-P-2.2.4, QD-P-2.5.2, QD-P-2.6.2, QD-P-2.3.6, QD-S-2.1, QD-S-3.4.
+2. the 16 single-object high-drift items only when their owning domain is active: QD-P-1.2.4, QD-P-2.2.4, QD-P-2.5.2, QD-P-2.6.1, QD-P-2.6.2, QD-P-2.3.6, QD-S-1.1, QD-S-1.4, QD-S-1.5, QD-S-2.1, QD-S-3.4, QD-S-3.6, QD-S-3.7, QD-T-1.4, QD-T-2.2, QD-T-2.6.
 
 The 29 Cross IDs are divided into the 4 M items (QD-PT-2.1, QD-ST-3.1, QD-SS-4.2, QD-TT-5.2) and the 25 S items (QD-PS-1.1–1.7, QD-PT-2.2–2.7, QD-ST-3.2–3.7, QD-CYC-1.1–1.3, QD-SS-4.1, QD-TT-5.1, QD-TT-5.3). Load and judge only IDs belonging to activated groups. If one Cross group is inactive, none of its IDs enters this ledger or Coverage; do not fill inactive-group rows with N/A simply because another group is active.
 
@@ -108,7 +109,7 @@ verdict      // FAIL | PASS | N/A | UNCERTAIN
 evidence_loc // section/heading
 ```
 
-No verbatim text in the ledger; only FAIL carries original text + location into the final report.
+No verbatim text in the ledger; only FAIL carries original text + location into the final report. For the 16 high-drift items, every PASS must reuse an `evidence_loc` already established during S/M that supports the required declaration or completed comparison; absence of a candidate is not PASS evidence. This adds no source re-read or extra pass. If the item is applicable but no defensible evidence location exists, use UNCERTAIN rather than PASS.
 
 ### Instance unit & counting (fixes the 1↔23 conflict)
 

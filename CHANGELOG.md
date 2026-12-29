@@ -13,6 +13,8 @@ All notable changes to SanityOps Inspector are documented here. The plugin, pack
 - **Pure-Markdown execution boundary.** `program` / `hybrid` are clarified as source method labels, not permission to execute or simulate deterministic pre-screens. Unsupported parsing, decoding, normalization, OCR, database or runtime work is recorded as not executed.
 - **Cross activation and coverage.** Cross groups are loaded only when their own relationship gate is satisfied. Coverage excludes inactive groups, unmapped candidates and Explicit risk classifications; per-field instance keys and rule-mapped U/X states are made explicit.
 - **S/M overlap.** Where the same rule is present in both partitions, S supplies discovery evidence and M owns the single verdict, preventing duplicate assessment/counting.
+- **Permission admission.** Gate-0 now reuses completed Prompt/Skill/Tool/Cross P0 verdicts and existing IR facts before loading Permission assets. A failed gate records `Permission Not Executed` without QD-PM findings, N/A rows, scoring, or degraded conclusions.
+- **Recurring Meal Planner drift.** Existing semantic guards now cover required-parameter sources, prose output contracts, task-scope closure, bidirectional metadata, literal query-tool naming, pattern/format precedence, runtime-error evidence, unique trigger routing, and same-fact primary/INHERITED deduplication. The minimal ledger adds evidence locations for high-drift PASS verdicts without another review pass.
 - **Downstream handoff.** Relevance now reads object and location separately and preserves the source Problem field; test design consumes the resulting object and defect-fact fields consistently.
 - Public README, Quick Start and extraction design rationale now reflect these boundaries.
 
