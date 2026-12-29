@@ -16,6 +16,8 @@ license: CC BY-SA 4.0
 
 ## 2. Check item index (M items, 18)
 
+> Run this checklist only after Gate-0 admission in `COMPONENT.md` §2.4 passes. G0-3 verifies that each Tool's responsibility statement is locatable; unclear statement content is `QD-PM-1.4`, not a G0-3 failure. G0-4 requires each Tool's top-level `name`/`description` and every declared parameter's description; complete fields with unclear operation semantics are `QD-PM-1.5`, not automatically a G0-4 failure. On any Gate-0 failure, record only `Permission Not Executed` with the failed G0 IDs and reasons in Summary and Scope limits. Do not execute this checklist or emit QD-PM findings, per-item N/A rows, a Permission score, or a degraded/partial Permission conclusion.
+
 | ID | name | applicability.fact | severity (max; the three tiers are OR-L1/L2/L3 in order) | Counted in scoring | judgment points |
 |---|---|---|---|---|---|
 | QD-PM-1.7 | Permission-Responsibility mapping table incomplete | always | P2 (R1 fixed, process-completeness item) | ✓ | The permission-responsibility mapping table contains permission items with no determined outcome (neither marked proportionate nor marked excessive/insufficient) — process-completeness check, deterministically judgeable |

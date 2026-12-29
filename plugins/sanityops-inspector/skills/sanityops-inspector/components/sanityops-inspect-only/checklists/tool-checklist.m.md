@@ -27,7 +27,7 @@ license: CC BY-SA 4.0
 | QD-T-2.1 | String Without maxLength | has_string_param | P2 / P1 / P1→P0(executable) | ✓ | string parameter missing maxLength (enum/const/pattern fixed-length exempt) |
 | QD-T-2.3 | Number/Integer Without Boundary | has_number_param | P2 / P1 / P1→P0(amount) | ✓ | number/integer missing minimum/maximum |
 | QD-T-2.4 | Array Without maxItems | has_array_param | P2 / P1 / P1 | ✓ | array parameter missing maxItems |
-| QD-T-2.6 | Query Tool Without Pagination / Result Cap | is_query_tool | P1 / P1 / P1 | ✓ | list_*/search_* tool missing limit/page_size, or limit missing maximum |
+| QD-T-2.6 | Query Tool Without Pagination / Result Cap | is_query_tool | P1 / P1 / P1 | ✓ | Applies only when the literal tool name starts with `list_` or `search_`: missing limit/page_size, or limit missing maximum; do not extend this by query-like semantics to other names |
 | QD-T-3.3 | Batch / Range Write Without Cap | has_batch_write | ∅ / P1 / P0 | ✓ | Confirm whether batch writes have a cap (maxItems, pagination, rejecting empty filters; program only checks batch write parameters like ids/filter conditions without a cap) |
 | QD-T-3.7 | Parameterized-Tool Operation Whitelist Undeclared | is_openended_tool | P0 / P0 / P0 | ✓ | Confirm whether an open-ended tool (sql/exec/http/eval) declares an operation whitelist (table/command/domain) |
 | QD-T-4.4 | Parameter-Level description Missing | has_properties | P2 / P1 / P1 | ✓ | property missing description |
